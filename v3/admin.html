@@ -34,7 +34,7 @@ button.ghost{background:var(--bg2);color:var(--ink)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .tools .note{font-size:12px;color:var(--mute)}
 .count{font-size:14px;margin:6px 0 10px}
-.it{display:grid;grid-template-columns:28px 36px 44px 1fr auto;gap:6px;align-items:center;background:var(--bg2);box-shadow:0 0 0 2px var(--edge);margin:0 0 6px;padding:4px 8px}
+.it{display:grid;grid-template-columns:28px 36px 44px 1fr auto auto;gap:6px;align-items:center;background:var(--bg2);box-shadow:0 0 0 2px var(--edge);margin:0 0 6px;padding:4px 8px}
 .it.off{opacity:.5}
 .it.drag{outline:3px dashed var(--brass)}
 .it.over{box-shadow:0 -4px 0 0 var(--brass),0 0 0 2px var(--edge)}
@@ -44,6 +44,7 @@ button.ghost{background:var(--bg2);color:var(--ink)}
 .pl.on{background:var(--light)}
 .right{display:flex;gap:6px;align-items:center}
 .mv{padding:4px 8px;font-size:12px;box-shadow:2px 2px 0 var(--ink);background:var(--bg);color:var(--ink)}
+.st{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right;min-width:92px}
 .sw{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer;white-space:nowrap}
 .sw input{width:18px;height:18px;accent-color:var(--green)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);box-shadow:0 -2px 0 0 var(--edge);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
@@ -70,7 +71,7 @@ button.ghost{background:var(--bg2);color:var(--ink)}
 
 <div id="app"><div class="wrap">
   <h1>播放清單後台</h1>
-  <p class="sub">拖曳 ☰ 排順序（手機用 ↑↓）。開關關掉＝前台看不到。歌名可以直接點來改。改完按右下「儲存」才會上網站。</p>
+  <p class="sub">♥＝粉絲票數、聽＝聽過的人數（同一個人重聽不重算，每小時更新）。前台排行＝票多的在前，同票照這裡的順序。拖曳 ☰ 排順序（手機用 ↑↓）。開關關掉＝前台看不到。歌名可以直接點來改。改完按右下「儲存」才會上網站。</p>
   <div class="tools">
     <button class="ghost" id="folderBtn" type="button">用本機資料夾試聽</button>
     <input type="file" id="folder" webkitdirectory multiple hidden>
@@ -102,7 +103,7 @@ const api=p=>`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/$
 const hdr=()=>({'Authorization':'Bearer '+localStorage.getItem(LS_KEY),'Accept':'application/vnd.github+json'});
 const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-let SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null;
+let SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null, STATS={votes:{},plays:{},updated_at:''};
 function say(m,c){const e=$('status');e.textContent=m||'';e.className='status '+(c||'')}
 function mark(){dirty=true;say('有改動，還沒儲存','err');render()}
 
@@ -123,7 +124,8 @@ async function load(){
   const r=await fetch(api(PATH)+'?ref=main&t='+Date.now(),{headers:hdr()});
   if(!r.ok){say('讀取失敗：'+r.status,'err');return}
   const j=await r.json();SHA=j.sha;SONGS=JSON.parse(unb64(j.content)).map(s=>({...s,on:s.on!==false}));
-  dirty=false;render();say('已讀取','ok');
+  try{STATS=await (await fetch('votes.json?t='+Date.now())).json()}catch(e){}
+  dirty=false;render();say('已讀取'+(STATS.updated_at?`（票數／聽過人數更新到 ${STATS.updated_at}）`:''),'ok');
 }
 $('reloadBtn').onclick=()=>{if(dirty&&!confirm('有改動還沒儲存，確定要丟掉嗎？'))return;load()};
 
@@ -135,6 +137,7 @@ function render(){
     <span class="grip" title="拖曳排序">☰</span><span class="pos">${i+1}</span>
     <button class="pl${playing===s.n?' on':''}" data-p="${s.n}" type="button" aria-label="試聽">${playing===s.n&&!au.paused?'❚❚':'▶'}</button>
     <input class="t" value="${s.title.replace(/"/g,'&quot;')}" data-t="${i}" aria-label="歌名">
+    <span class="st" title="♡ 票數／聽過的人數（每小時更新）">♥ ${STATS.votes?.[s.n]||0}　聽 ${STATS.plays?.[s.n]||0}</span>
     <span class="right"><button class="mv" data-u="${i}" type="button">↑</button><button class="mv" data-d="${i}" type="button">↓</button>
     <label class="sw"><input type="checkbox" data-o="${i}" ${s.on?'checked':''}>公開</label></span></div>`).join('');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p;

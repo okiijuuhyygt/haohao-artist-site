@@ -44,6 +44,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 .item .song{border-bottom:0}
 .heart{font:inherit;font-size:20px;background:none;border:0;cursor:pointer;color:var(--ink-mute);height:44px}
 .heart.on{color:#b8321f}
+.heart small{display:block;font-size:11px;line-height:1;color:var(--ink-mute);margin-top:-2px}
+.item{grid-template-columns:1fr 52px}
 .empty{padding:28px 4px;color:var(--ink-mute);text-align:center}
 /* 板主入口：跟 artist 首頁、官網一樣是頁尾一行很淡的字（耗耗叫它「浮水印按鈕」），滑過去才變深。
    2026-12-06 耗耗：字寫「板主進入」，不要寫得此地無銀三百兩。 */
@@ -71,7 +73,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
     <h1>陳則皞</h1>
     <p id="count"></p>
   </div>
-  <div class="tabs"><button id="tabAll" class="on">全部</button><button id="tabMine">我的清單</button></div>
+  <div class="tabs"><button id="tabAll" class="on">排行</button><button id="tabMine">我的清單</button></div>
   <div id="list"></div>
   <p class="foot"><a href="admin.html">板主進入</a></p>
 </div>
@@ -88,9 +90,18 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 </div></div>
 <audio id="au" preload="none" controlslist="nodownload"></audio>
 <script>
-// 2026-12-06 耗耗：加「讓聽的人把喜歡的歌變成自己的清單」→ 每首 ♡，存在聽的人自己的瀏覽器（localStorage），不用登入。
+// 2026-12-06 耗耗：「讓聽的人把喜歡的歌變成自己的清單」→ 每首 ♡，存在聽的人自己的瀏覽器（localStorage），不用登入。
+// 2026-12-06 耗耗：「跟粉絲互動，有投票的選項就好，喜歡這樣。一開始是我自己的排行榜，後面變成他們的」
+//   → ♡ 同時是投票：第一次按送 GoatCounter 事件 v3-like-<n>（一人一首一票，收回 ♡ 不扣票）。
+//   → 排行＝votes.json 票多的在前，同票照後台順序（＝耗耗的排行）。votes.json 由 GitHub Actions 每小時更新。
 (async function(){
-  const songs = (await (await fetch('songs.json',{cache:'no-cache'})).json()).filter(s=>s.on!==false);   // 後台關掉的不顯示
+  const base = (await (await fetch('songs.json',{cache:'no-cache'})).json()).filter(s=>s.on!==false);   // 後台關掉的不顯示
+  let V={updated_at:'',votes:{}}; try{ V=await (await fetch('votes.json',{cache:'no-cache'})).json(); }catch(e){}
+  let voted={}; try{ voted=JSON.parse(localStorage.getItem('haohao-v3-voted')||'{}'); }catch(e){}
+  const vAt=String(V.updated_at||'').replace(' ','T');
+  const count=n=>(V.votes&&V.votes[n]||0) + (voted[n] && (!vAt || voted[n] > vAt) ? 1 : 0);   // 自己剛投的、votes.json 還沒算進去 → 先 +1
+  const rank=new Map(base.map((s,i)=>[s.n,i]));
+  const songs=[...base].sort((a,b)=>count(b.n)-count(a.n) || rank.get(a.n)-rank.get(b.n));
   const $=id=>document.getElementById(id), au=$('au'), KEY='haohao-v3-mine';
   let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(mine)); }catch(e){} };
@@ -102,16 +113,21 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
     const vs=visible();
     $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : songs.length+' 首';
     $('tabMine').textContent = `我的清單（${mine.length}）`;
-    $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="加入我的清單">${mine.includes(s.n)?'♥':'♡'}</button></div>`).join('')
-      : '<div class="empty">還沒有存歌。在「全部」按歌名旁邊的 ♡ 就會出現在這裡。</div>';
+    $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="喜歡（投一票）">${mine.includes(s.n)?'♥':'♡'}<small>${count(s.n)||''}</small></button></div>`).join('')
+      : '<div class="empty">還沒有存歌。在「排行」按歌名旁邊的 ♡，就會出現在這裡，也算你投一票。</div>';
     document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{ rebuild(); load(+b.dataset.n); });
-    document.querySelectorAll('.heart').forEach(b=>b.onclick=()=>{ const n=+b.dataset.h; mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n]; save(); render(); rebuild(); });
+    document.querySelectorAll('.heart').forEach(b=>b.onclick=()=>{ const n=+b.dataset.h; const add=!mine.includes(n);
+      mine=add?[...mine,n]:mine.filter(x=>x!==n); save();
+      if(add && !voted[n]){ voted[n]=new Date(Date.now()+8*3600e3).toISOString().slice(0,16); try{localStorage.setItem('haohao-v3-voted',JSON.stringify(voted))}catch(e){}
+        try{ window.goatcounter && goatcounter.count({path:'v3-like-'+n,title:(songs.find(x=>x.n===n)||{}).title||'',event:true}); }catch(e){} }
+      render(); rebuild(); });
   }
   function rebuild(){ order=visible().map(s=>s.n); if(shuffle){ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} } }
   function load(n,autoplay=true){ const s=songs.find(x=>x.n===n); if(!s) return; cur=n;
     au.src='a/'+String(n).padStart(3,'0')+'.m4a';
     document.querySelectorAll('.song').forEach(r=>r.classList.toggle('on',+r.dataset.n===n)); $('now').textContent=s.title;
     if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'陳則皞',artwork:[{src:'../assets/avatar.png',sizes:'320x320',type:'image/png'}]}); }
+    try{ window.goatcounter && goatcounter.count({path:'v3-play-'+n,title:s.title,event:true}); }catch(e){}   // 播放統計（GoatCounter 只算人頭，同人重聽不重算）
     if(autoplay) au.play().catch(()=>{}); }
   function step(d){ if(!order.length) rebuild(); if(!order.length) return;
     let p=order.indexOf(cur); if(p<0){ load(order[0]); return; } p+=d;
@@ -135,5 +151,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
   render(); rebuild();
 })();
 </script>
+<!-- GoatCounter：同 artist 首頁的帳號。這頁的瀏覽記成 /bio/v3；♡ 投票是事件 v3-like-<n>（v3-votes.yml 每小時彙整成 votes.json）。 -->
+<script>window.goatcounter={path:function(){return '/bio/v3'}};</script>
+<script data-goatcounter="https://haohao.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
