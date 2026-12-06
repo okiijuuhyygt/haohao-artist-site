@@ -164,6 +164,7 @@ img{max-width:100%;display:block}
   box-shadow:var(--px) var(--px) 0 var(--ink),0 0 0 var(--px) var(--ink);
 }
 .top__avatar[hidden]{display:none}
+#demoBtn{margin:18px auto 0;max-width:260px}
 .top__name{
   font-family:var(--name-face);font-weight:600;
   font-size:clamp(34px,10vw,48px);line-height:1.25;margin:0 0 12px;letter-spacing:.06em;
@@ -401,6 +402,8 @@ img{max-width:100%;display:block}
     <img class="top__avatar" id="avatar" alt="" hidden>
     <h1 class="top__name" id="name">陳則皞</h1>
     <p class="top__tag" id="tagline"></p>
+    <!-- 2026-12-06 耗耗：「點我的大頭隱藏解鎖這個 DEMO 清單」→ 平常藏著，點大頭貼才冒出來（沒有游標提示、沒有說明字，是彩蛋）。 -->
+    <a class="btn" id="demoBtn" href="v3/" data-gc="demo" hidden>🎧 DEMO 清單</a>
     <nav class="socials" id="socials" aria-label="社群連結"></nav>
   </header>
 
@@ -642,6 +645,9 @@ fetch('content.json?t='+Date.now()).then(r=>r.json()).then(render).catch(err=>{
   $('wrap').dataset.ready='1';                     // 讀不到也別留白畫面
   txt('tagline','內容載入失敗,請重新整理');
 });
+
+/* DEMO 清單彩蛋：點大頭貼切換顯示（2026-12-06） */
+$('avatar').addEventListener('click', () => { const b=$('demoBtn'); b.hidden=!b.hidden; if(!b.hidden) gcEvent('demo-unlock','DEMO 清單解鎖'); });
 </script>
 
 <!-- GoatCounter 訪客追蹤（2026-11-19 加）→ 跟官網、發行頁同一個帳號 haohao.goatcounter.com，用 path 區分：
