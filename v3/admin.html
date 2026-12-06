@@ -82,6 +82,7 @@ button.ghost{background:var(--bg2);color:var(--ink)}
     <input type="file" id="folder" webkitdirectory multiple hidden>
     <span class="note" id="folderNote">目前試聽：網站上的檔</span>
   </div>
+  <label class="sw" style="font-size:14px;margin:4px 0 10px"><input type="checkbox" id="rankSw" checked>愛心排行（開＝前台票多的往前、顯示票數；關＝照這裡的順序、不顯示票數）</label>
   <div class="count" id="count"></div>
   <div id="list"></div>
 </div></div>
@@ -108,7 +109,7 @@ const api=p=>`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/$
 const hdr=()=>({'Authorization':'Bearer '+localStorage.getItem(LS_KEY),'Accept':'application/vnd.github+json'});
 const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-let LYR={}, LSHA=null, openLy=null, SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null, STATS={votes:{},plays:{},updated_at:''};
+let SET={rank:true}, SSHA=null, LYR={}, LSHA=null, openLy=null, SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null, STATS={votes:{},plays:{},updated_at:''};
 function say(m,c){const e=$('status');e.textContent=m||'';e.className='status '+(c||'')}
 function mark(){dirty=true;say('有改動，還沒儲存','err');render()}
 
@@ -130,6 +131,8 @@ async function load(){
   if(!r.ok){say('讀取失敗：'+r.status,'err');return}
   const j=await r.json();SHA=j.sha;SONGS=JSON.parse(unb64(j.content)).map(s=>({...s,on:s.on!==false}));
   try{STATS=await (await fetch('votes.json?t='+Date.now())).json()}catch(e){}
+  try{ const sr=await fetch(api('v3/settings.json')+'?ref=main&t='+Date.now(),{headers:hdr()}); if(sr.ok){ const sj=await sr.json(); SSHA=sj.sha; SET=Object.assign({rank:true},JSON.parse(unb64(sj.content))); } }catch(e){}
+  $('rankSw').checked=!!SET.rank;
   try{ const lr=await fetch(api('v3/lyrics.json')+'?ref=main&t='+Date.now(),{headers:hdr()}); if(lr.ok){ const lj=await lr.json(); LSHA=lj.sha; LYR=JSON.parse(unb64(lj.content)); } }catch(e){}
   dirty=false;render();say('已讀取'+(STATS.updated_at?`（票數／聽過人數更新到 ${STATS.updated_at}）`:''),'ok');
 }
@@ -173,6 +176,7 @@ au.ontimeupdate=()=>{$('mCur').textContent=fmt(au.currentTime);$('mDur').textCon
 $('mSeek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 $('mPlay').onclick=()=>{au.paused?au.play():au.pause()};
 
+$('rankSw').onchange=()=>{SET.rank=$('rankSw').checked;dirty=true;say('有改動，還沒儲存','err')};
 $('folderBtn').onclick=()=>$('folder').click();
 $('folder').onchange=e=>{local={};let k=0;for(const f of e.target.files){if(/^\d{3}\.m4a$/.test(f.name)){local[f.name]=URL.createObjectURL(f);k++}}
   $('folderNote').textContent=k?`目前試聽：本機資料夾（${k} 首）`:'這個資料夾裡沒有 001.m4a 這種檔，還是播網站上的';};
@@ -187,7 +191,11 @@ $('saveBtn').onclick=async()=>{
   const lb={message:'v3 歌詞：後台更新',content:b64(JSON.stringify(clean,null,1)),branch:'main'};if(LSHA)lb.sha=LSHA;
   const r2=await fetch(api('v3/lyrics.json'),{method:'PUT',headers:hdr(),body:JSON.stringify(lb)});
   if(!r2.ok){say('順序已存，歌詞儲存失敗：'+r2.status,'err');return}
-  LSHA=(await r2.json()).content.sha;dirty=false;say('已儲存，前台大約 1 分鐘後更新','ok');
+  LSHA=(await r2.json()).content.sha;
+  const sb={message:'v3 設定：愛心排行 '+(SET.rank?'開':'關'),content:b64(JSON.stringify(SET)),branch:'main'};if(SSHA)sb.sha=SSHA;
+  const r3=await fetch(api('v3/settings.json'),{method:'PUT',headers:hdr(),body:JSON.stringify(sb)});
+  if(!r3.ok){say('順序與歌詞已存，排行開關儲存失敗：'+r3.status,'err');return}
+  SSHA=(await r3.json()).content.sha;dirty=false;say('已儲存，前台大約 1 分鐘後更新','ok');
 };
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
 </script>
