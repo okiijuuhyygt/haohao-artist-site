@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>陳則皞｜播放清單</title>
+<title>DEMOOOOO｜陳則皞</title>
 <link rel="icon" href="../assets/favicon.png">
 <style>
 /* 2026-12-06 耗耗：V3 全部混好的歌做成一頁播放清單，先不從首頁連過來。
@@ -70,7 +70,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 <div class="wrap">
   <div class="top">
     <img src="../assets/avatar.png" alt="">
-    <h1>陳則皞</h1>
+    <h1>DEMOOOOO</h1>
     <p id="count"></p>
   </div>
   <div class="tabs"><button id="tabAll" class="on">排行</button><button id="tabMine">我的清單</button></div>
@@ -111,7 +111,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
   const visible=()=> view==='mine' ? songs.filter(s=>mine.includes(s.n)) : songs;
   function render(){
     const vs=visible();
-    $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : songs.length+' 首';
+    $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : '有生之年把下面清空放串流的妄想';   // 2026-12-06 耗耗定的小標
     $('tabMine').textContent = `我的清單（${mine.length}）`;
     $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="喜歡（投一票）">${mine.includes(s.n)?'♥':'♡'}<small>${count(s.n)||''}</small></button></div>`).join('')
       : '<div class="empty">還沒有存歌。在「排行」按歌名旁邊的 ♡，就會出現在這裡，也算你投一票。</div>';
