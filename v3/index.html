@@ -82,7 +82,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 .bar input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--paper);border:0;box-shadow:0 0 0 2px var(--brass);border-radius:0}
 .ctl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px}
 /* 2026-12-06 23:19 耗耗：「統一上面的按鈕＋圓角」→ 五顆都用「我的清單」那顆的黃銅按鈕（--btn-skin），全部圓角 --r。
-   隨機／循環沒開＝淡一階（.mute），開了＝正常黃銅。 */
+   隨機／循環：開著＝反黑壓下去（見下方 .on），關著＝正常黃銅凸起。 */
 .ctl button{width:50px;height:46px;padding:0;cursor:pointer;display:grid;place-items:center;
   color:var(--paper);background:var(--brass);border:0;border-radius:var(--r);box-shadow:var(--btn-skin);
   transition:transform .08s steps(1),box-shadow .08s steps(1)}
@@ -92,7 +92,8 @@ button{-webkit-tap-highlight-color:transparent}
 button:focus{outline:none}
 button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
 .ctl button:active{transform:translate(3px,3px);box-shadow:0 0 0 2px var(--paper-edge)}
-.ctl button.mute{background:var(--ink-soft);color:var(--paper-edge)}
+/* 2026-12-06 23:37 耗耗：「隨機播放理應當反黑、是按下去」→ 開著＝反黑＋壓下去（跟按住一樣的位移、沒陰影）；關著＝正常黃銅凸起 */
+.player .ctl button.on{background:var(--ink);color:var(--brass-light);transform:translate(3px,3px);box-shadow:inset 0 0 0 2px var(--brass),inset 3px 3px 0 rgba(0,0,0,.5)}
 .ctl .play{width:66px;height:54px}
 .ctl .play svg{width:24px;height:24px}
 .ctl .badge{position:relative}
