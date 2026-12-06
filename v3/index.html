@@ -27,7 +27,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
   -webkit-user-select:none;user-select:none}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px 200px}
 .top{padding:36px 0 18px;text-align:center}
-.top img{width:96px;height:96px;object-fit:cover;margin:0 auto 18px;display:block;box-shadow:var(--px) var(--px) 0 var(--ink),0 0 0 var(--px) var(--ink)}
+/* 2026-12-06 耗耗：「不要 gif，留那個頭就好」→ 去背像素頭（face-pixel.png，72 格寬放大 7 倍），不加外框，image-rendering 保持顆粒 */
+.top img{width:132px;height:auto;margin:0 auto 14px;display:block;image-rendering:pixelated}
 .top h1{font-weight:600;font-size:30px;margin:0 0 4px;color:var(--ink-soft);letter-spacing:.06em}
 .top p{margin:0;font-family:"Cubic 11",var(--sans);color:var(--brass-deep);font-size:15px}
 .genre{margin:28px 0 8px;font-family:"Cubic 11",var(--sans);font-size:15px;color:var(--brass-deep);border-bottom:var(--px) solid var(--ink);padding-bottom:6px}
@@ -101,7 +102,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
 <body oncontextmenu="return false">
 <div class="wrap">
   <div class="top">
-    <img src="face.jpg" alt="">
+    <img src="face-pixel.png" alt="">
     <h1>DEMOOOOO</h1>
     <p id="count"></p>
   </div>
