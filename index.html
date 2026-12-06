@@ -403,7 +403,7 @@ img{max-width:100%;display:block}
     <h1 class="top__name" id="name">陳則皞</h1>
     <p class="top__tag" id="tagline"></p>
     <!-- 2026-12-06 耗耗：「點我的大頭隱藏解鎖這個 DEMO 清單」→ 平常藏著，點大頭貼才冒出來（沒有游標提示、沒有說明字，是彩蛋）。 -->
-    <a class="btn" id="demoBtn" href="v3/" data-gc="demo" hidden>DEMO 倉庫</a>
+    <a class="btn" id="demoBtn" href="v3/" data-gc="demo" hidden>DEMO倉庫</a>
     <nav class="socials" id="socials" aria-label="社群連結"></nav>
   </header>
 
@@ -647,7 +647,7 @@ fetch('content.json?t='+Date.now()).then(r=>r.json()).then(render).catch(err=>{
 });
 
 /* DEMO 清單彩蛋：點大頭貼切換顯示（2026-12-06） */
-$('avatar').addEventListener('click', () => { const b=$('demoBtn'); b.hidden=!b.hidden; if(!b.hidden) gcEvent('demo-unlock','DEMO 倉庫解鎖'); });
+$('avatar').addEventListener('click', () => { const b=$('demoBtn'); b.hidden=!b.hidden; if(!b.hidden) gcEvent('demo-unlock','DEMO倉庫解鎖'); });
 </script>
 
 <!-- GoatCounter 訪客追蹤（2026-11-19 加）→ 跟官網、發行頁同一個帳號 haohao.goatcounter.com，用 path 區分：
