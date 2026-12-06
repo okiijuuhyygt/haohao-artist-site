@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>陳則皞｜播放清單</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+/* 2026-12-06 耗耗：V3 全部混好的歌做成一頁播放清單，先不從首頁連過來。
+   需求：循環、隨機；不要下載鈕（原生 audio controls 會帶下載選單，所以自己做控制列、不顯示原生的）。
+   配色字體沿用 artist 首頁（羊皮紙＋黃銅＋硬邊位移陰影）。歌名用系統字：像素字 subset 沒收這些字。
+   清單資料在 songs.json（n／title，照耗耗 12/6 給的順序，order.py 產），音檔在 a/NNN.m4a（128k AAC，原檔 320k mp3 在耗耗工作機）。 */
+@font-face{font-family:"Cubic 11";src:url("../assets/Cubic_11_1.013_R.ttf") format("truetype");font-display:swap}
+:root{
+  --paper:#f3ead4;--paper-soft:#ede2c4;--paper-edge:#c9b88c;
+  --ink:#2a1f12;--ink-soft:#5e4a30;--ink-mute:#8a7556;
+  --brass:#b8801f;--brass-light:#d4a13a;--brass-deep:#6e4d10;
+  --px:4px;
+  --sans:'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;
+  background-image:radial-gradient(circle,rgba(42,31,18,.08) 1px,transparent 1.5px);background-size:16px 16px;background-attachment:fixed;
+  -webkit-user-select:none;user-select:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 200px}
+.top{padding:36px 0 18px;text-align:center}
+.top img{width:96px;height:96px;object-fit:cover;margin:0 auto 18px;display:block;box-shadow:var(--px) var(--px) 0 var(--ink),0 0 0 var(--px) var(--ink)}
+.top h1{font-weight:600;font-size:30px;margin:0 0 4px;color:var(--ink-soft);letter-spacing:.06em}
+.top p{margin:0;font-family:"Cubic 11",var(--sans);color:var(--brass-deep);font-size:15px}
+.genre{margin:28px 0 8px;font-family:"Cubic 11",var(--sans);font-size:15px;color:var(--brass-deep);border-bottom:var(--px) solid var(--ink);padding-bottom:6px}
+.song{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:6px;width:100%;text-align:left;
+  font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--paper-edge);padding:11px 4px;cursor:pointer}
+.song .n{font-family:"Cubic 11",monospace;font-size:13px;color:var(--ink-mute)}
+.song:hover{background:var(--paper-soft)}
+.song.on{background:var(--brass-light);color:var(--ink);font-weight:700}
+.song.on .n{color:var(--ink)}
+.tabs{display:flex;gap:10px;justify-content:center;margin:6px 0 10px}
+.tabs button{font:inherit;font-size:15px;padding:8px 16px;cursor:pointer;background:var(--paper);color:var(--ink);border:0;box-shadow:3px 3px 0 var(--ink)}
+.tabs button.on{background:var(--brass-light)}
+.tabs button:active{transform:translate(3px,3px);box-shadow:none}
+.item{display:grid;grid-template-columns:1fr 44px;align-items:center;border-bottom:1px solid var(--paper-edge)}
+.item .song{border-bottom:0}
+.heart{font:inherit;font-size:20px;background:none;border:0;cursor:pointer;color:var(--ink-mute);height:44px}
+.heart.on{color:#b8321f}
+.empty{padding:28px 4px;color:var(--ink-mute);text-align:center}
+/* 底部播放列 */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ink);color:var(--paper);border-top:var(--px) solid var(--brass);padding:12px 16px 16px}
+.player .in{max-width:560px;margin:0 auto}
+.now{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px;color:var(--brass-light)}
+.bar{display:flex;align-items:center;gap:10px;font-family:monospace;font-size:12px;color:var(--paper-edge)}
+.bar input{flex:1;accent-color:var(--brass-light)}
+.ctl{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.ctl button{font:inherit;font-size:15px;min-width:52px;height:44px;padding:0 10px;cursor:pointer;
+  background:var(--paper);color:var(--ink);border:0;box-shadow:3px 3px 0 var(--brass-deep)}
+.ctl button:active{transform:translate(3px,3px);box-shadow:none}
+.ctl button.on{background:var(--brass-light)}
+.ctl .play{min-width:68px;font-weight:700}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div class="wrap">
+  <div class="top">
+    <img src="../assets/avatar.png" alt="">
+    <h1>陳則皞</h1>
+    <p id="count"></p>
+  </div>
+  <div class="tabs"><button id="tabAll" class="on">全部</button><button id="tabMine">我的清單</button></div>
+  <div id="list"></div>
+</div>
+<div class="player"><div class="in">
+  <div class="now" id="now">點一首開始播</div>
+  <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="進度"><span id="dur">0:00</span></div>
+  <div class="ctl">
+    <button id="shuffle" aria-label="隨機播放" title="隨機">隨機</button>
+    <button id="prev" aria-label="上一首">⏮</button>
+    <button id="play" class="play" aria-label="播放／暫停">▶</button>
+    <button id="next" aria-label="下一首">⏭</button>
+    <button id="loop" aria-label="循環" title="循環">循環</button>
+  </div>
+</div></div>
+<audio id="au" preload="none" controlslist="nodownload"></audio>
+<script>
+// 2026-12-06 耗耗：加「讓聽的人把喜歡的歌變成自己的清單」→ 每首 ♡，存在聽的人自己的瀏覽器（localStorage），不用登入。
+(async function(){
+  const songs = (await (await fetch('songs.json',{cache:'no-cache'})).json()).filter(s=>s.on!==false);   // 後台關掉的不顯示
+  const $=id=>document.getElementById(id), au=$('au'), KEY='haohao-v3-mine';
+  let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(mine)); }catch(e){} };
+  let view='all', cur=null, shuffle=false, loop='all', order=[];
+  const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+  const esc=s=>s.replace(/[<>&"]/g,'');
+  const visible=()=> view==='mine' ? songs.filter(s=>mine.includes(s.n)) : songs;
+  function render(){
+    const vs=visible();
+    $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : songs.length+' 首';
+    $('tabMine').textContent = `我的清單（${mine.length}）`;
+    $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="加入我的清單">${mine.includes(s.n)?'♥':'♡'}</button></div>`).join('')
+      : '<div class="empty">還沒有存歌。在「全部」按歌名旁邊的 ♡ 就會出現在這裡。</div>';
+    document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{ rebuild(); load(+b.dataset.n); });
+    document.querySelectorAll('.heart').forEach(b=>b.onclick=()=>{ const n=+b.dataset.h; mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n]; save(); render(); rebuild(); });
+  }
+  function rebuild(){ order=visible().map(s=>s.n); if(shuffle){ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} } }
+  function load(n,autoplay=true){ const s=songs.find(x=>x.n===n); if(!s) return; cur=n;
+    au.src='a/'+String(n).padStart(3,'0')+'.m4a';
+    document.querySelectorAll('.song').forEach(r=>r.classList.toggle('on',+r.dataset.n===n)); $('now').textContent=s.title;
+    if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'陳則皞',artwork:[{src:'../assets/avatar.png',sizes:'320x320',type:'image/png'}]}); }
+    if(autoplay) au.play().catch(()=>{}); }
+  function step(d){ if(!order.length) rebuild(); if(!order.length) return;
+    let p=order.indexOf(cur); if(p<0){ load(order[0]); return; } p+=d;
+    if(p>=order.length){ if(loop==='off'){ au.pause(); return; } if(shuffle) rebuild(); p=0; }
+    if(p<0) p=order.length-1; load(order[p]); }
+  $('tabAll').onclick=()=>{ view='all'; $('tabAll').classList.add('on'); $('tabMine').classList.remove('on'); render(); rebuild(); };
+  $('tabMine').onclick=()=>{ view='mine'; $('tabMine').classList.add('on'); $('tabAll').classList.remove('on'); render(); rebuild(); };
+  $('play').onclick=()=>{ if(cur===null){ rebuild(); if(order.length) load(order[0]); return; } au.paused?au.play():au.pause(); };
+  $('next').onclick=()=>step(1);
+  $('prev').onclick=()=>{ if(au.currentTime>3){ au.currentTime=0; return; } step(-1); };
+  $('shuffle').onclick=()=>{ shuffle=!shuffle; $('shuffle').classList.toggle('on',shuffle); rebuild(); };
+  const loopLabel={all:'循環',one:'單曲',off:'不循環'};
+  $('loop').classList.add('on');
+  $('loop').onclick=()=>{ loop={all:'one',one:'off',off:'all'}[loop]; $('loop').textContent=loopLabel[loop]; $('loop').classList.toggle('on',loop!=='off'); };
+  au.onplay=()=>$('play').textContent='❚❚';
+  au.onpause=()=>$('play').textContent='▶';
+  au.onended=()=>{ if(loop==='one'){ au.currentTime=0; au.play(); } else step(1); };
+  au.ontimeupdate=()=>{ $('cur').textContent=fmt(au.currentTime); $('dur').textContent=fmt(au.duration); if(au.duration) $('seek').value=au.currentTime/au.duration*1000; };
+  $('seek').oninput=e=>{ if(au.duration) au.currentTime=e.target.value/1000*au.duration; };
+  if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('nexttrack',()=>step(1)); navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1)); }
+  render(); rebuild();
+})();
+</script>
+</body>
+</html>

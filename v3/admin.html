@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>播放清單後台</title>
+<style>
+/* =========================================================
+   v3 播放清單後台（2026-12-06 耗耗：「做一個後台讓我可以移動它」「關掉就表示沒有要公開」「最好讓我可以在預覽時試聽」）
+   ・資料＝同資料夾的 songs.json：[{n,title,on}]，陣列順序＝前台播放順序；on:false 前台不顯示。
+   ・音檔＝a/NNN.m4a（n 補三位數）。
+   ・存檔用 GitHub contents API 改 songs.json（跟 artist 首頁後台同一組密碼、同一套寫法）。
+   ・🩸 畫面上只准寫「密碼」，不准出現 token（耗耗 2026-08-09）。
+   ・試聽：預設播網站上的 a/NNN.m4a；按「用本機資料夾試聽」選工作機的 v3-stream 資料夾，就改播本機檔（快、不吃網路，也能聽還沒上網站的）。
+   ========================================================= */
+:root{--bg:#f3ead4;--bg2:#ede2c4;--edge:#c9b88c;--ink:#2a1f12;--mute:#8a7556;--brass:#b8801f;--light:#d4a13a;--red:#b83a2a;--green:#4a8b3a;
+  --cjk:'PingFang TC','Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--cjk);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 110px}
+h1{font-size:19px;letter-spacing:.08em;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 18px}
+#gate{max-width:380px;margin:14vh auto;padding:26px 22px;background:var(--bg2);box-shadow:0 0 0 2px var(--edge)}
+label.f{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
+input[type=password],input.t{width:100%;background:var(--bg);color:var(--ink);border:0;box-shadow:0 0 0 2px var(--edge);padding:10px 12px;font:inherit;font-size:14px}
+input.t{box-shadow:none;background:transparent;padding:6px 4px}
+input.t:focus{outline:0;box-shadow:0 0 0 2px var(--brass);background:var(--bg)}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;padding:11px 16px;background:var(--brass);color:#f3ead4;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.ghost{background:var(--bg2);color:var(--ink)}
+.msg{font-size:13px;margin-top:12px;min-height:20px}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+#app{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .note{font-size:12px;color:var(--mute)}
+.count{font-size:14px;margin:6px 0 10px}
+.it{display:grid;grid-template-columns:28px 36px 44px 1fr auto;gap:6px;align-items:center;background:var(--bg2);box-shadow:0 0 0 2px var(--edge);margin:0 0 6px;padding:4px 8px}
+.it.off{opacity:.5}
+.it.drag{outline:3px dashed var(--brass)}
+.it.over{box-shadow:0 -4px 0 0 var(--brass),0 0 0 2px var(--edge)}
+.grip{cursor:grab;color:var(--mute);font-size:18px;text-align:center;user-select:none}
+.pos{font-size:12px;color:var(--mute);text-align:right}
+.pl{padding:6px 0;width:40px;box-shadow:2px 2px 0 var(--ink);background:var(--bg)}
+.pl.on{background:var(--light)}
+.right{display:flex;gap:6px;align-items:center}
+.mv{padding:4px 8px;font-size:12px;box-shadow:2px 2px 0 var(--ink);background:var(--bg);color:var(--ink)}
+.sw{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer;white-space:nowrap}
+.sw input{width:18px;height:18px;accent-color:var(--green)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);box-shadow:0 -2px 0 0 var(--edge);padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.bar .status{margin-right:auto;font-size:13px;color:var(--mute)}
+@media(max-width:560px){.it{grid-template-columns:22px 30px 40px 1fr;}.it .right{grid-column:1/-1;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>播放清單後台</h1>
+  <p class="sub">請輸入密碼</p>
+  <label class="f" for="pw">密碼</label>
+  <input type="password" id="pw" autocomplete="current-password" autofocus>
+  <div style="margin-top:16px"><button id="loginBtn">登入</button></div>
+  <p class="msg" id="gateMsg"></p>
+</div>
+
+<div id="app"><div class="wrap">
+  <h1>播放清單後台</h1>
+  <p class="sub">拖曳 ☰ 排順序（手機用 ↑↓）。開關關掉＝前台看不到。歌名可以直接點來改。改完按右下「儲存」才會上網站。</p>
+  <div class="tools">
+    <button class="ghost" id="folderBtn" type="button">用本機資料夾試聽</button>
+    <input type="file" id="folder" webkitdirectory multiple hidden>
+    <span class="note" id="folderNote">目前試聽：網站上的檔</span>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+</div></div>
+
+<div class="bar" id="bar" style="display:none">
+  <span class="status" id="status"></span>
+  <a href="./" target="_blank"><button class="ghost" type="button">看前台</button></a>
+  <button class="ghost" id="reloadBtn" type="button">重新讀取</button>
+  <button id="saveBtn" type="button">儲存</button>
+  <button class="ghost" id="logoutBtn" type="button">登出</button>
+</div>
+<audio id="au"></audio>
+
+<script>
+const REPO_OWNER='okiijuuhyygt', REPO_NAME='haohao-artist-site', PATH='v3/songs.json', LS_KEY='haohao-artist-admin-v1'; // 跟首頁後台同一組密碼
+const $=id=>document.getElementById(id), au=$('au');
+const api=p=>`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${p}`;
+const hdr=()=>({'Authorization':'Bearer '+localStorage.getItem(LS_KEY),'Accept':'application/vnd.github+json'});
+const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+let SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null;
+function say(m,c){const e=$('status');e.textContent=m||'';e.className='status '+(c||'')}
+function mark(){dirty=true;say('有改動，還沒儲存','err');render()}
+
+async function tryLogin(pw){
+  const m=$('gateMsg');m.className='msg';m.textContent='檢查中…';
+  try{const r=await fetch(api(PATH),{headers:{'Authorization':'Bearer '+pw,'Accept':'application/vnd.github+json'}});
+    if(!r.ok) throw new Error(r.status===404?'找不到清單資料':'密碼不對');
+    localStorage.setItem(LS_KEY,pw);$('gate').style.display='none';$('app').style.display='block';$('bar').style.display='flex';await load();
+  }catch(e){m.className='msg err';m.textContent=e.message;$('pw').value='';$('pw').focus();}
+}
+$('loginBtn').onclick=()=>tryLogin($('pw').value.trim());
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
+$('logoutBtn').onclick=()=>{localStorage.removeItem(LS_KEY);location.reload()};
+if(localStorage.getItem(LS_KEY)) tryLogin(localStorage.getItem(LS_KEY));
+
+async function load(){
+  say('讀取中…');
+  const r=await fetch(api(PATH)+'?ref=main&t='+Date.now(),{headers:hdr()});
+  if(!r.ok){say('讀取失敗：'+r.status,'err');return}
+  const j=await r.json();SHA=j.sha;SONGS=JSON.parse(unb64(j.content)).map(s=>({...s,on:s.on!==false}));
+  dirty=false;render();say('已讀取','ok');
+}
+$('reloadBtn').onclick=()=>{if(dirty&&!confirm('有改動還沒儲存，確定要丟掉嗎？'))return;load()};
+
+function src(n){const f=String(n).padStart(3,'0')+'.m4a';return local[f]||('a/'+f)}
+function render(){
+  const on=SONGS.filter(s=>s.on).length;
+  $('count').textContent=`共 ${SONGS.length} 首，開著 ${on} 首（前台會出現），關著 ${SONGS.length-on} 首`;
+  $('list').innerHTML=SONGS.map((s,i)=>`<div class="it${s.on?'':' off'}" draggable="true" data-i="${i}">
+    <span class="grip" title="拖曳排序">☰</span><span class="pos">${i+1}</span>
+    <button class="pl${playing===s.n?' on':''}" data-p="${s.n}" type="button" aria-label="試聽">${playing===s.n&&!au.paused?'❚❚':'▶'}</button>
+    <input class="t" value="${s.title.replace(/"/g,'&quot;')}" data-t="${i}" aria-label="歌名">
+    <span class="right"><button class="mv" data-u="${i}" type="button">↑</button><button class="mv" data-d="${i}" type="button">↓</button>
+    <label class="sw"><input type="checkbox" data-o="${i}" ${s.on?'checked':''}>公開</label></span></div>`).join('');
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p;
+    if(playing===n&&!au.paused){au.pause();render();return}
+    if(playing!==n){au.src=src(n);playing=n} au.play().then(render).catch(e=>say('播不出來：這首可能還沒上網站，按「用本機資料夾試聽」','err'));});
+  document.querySelectorAll('[data-t]').forEach(x=>x.onchange=()=>{SONGS[+x.dataset.t].title=x.value.trim()||SONGS[+x.dataset.t].title;mark()});
+  document.querySelectorAll('[data-o]').forEach(x=>x.onchange=()=>{SONGS[+x.dataset.o].on=x.checked;mark()});
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>move(+b.dataset.u,+b.dataset.u-1));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(+b.dataset.d,+b.dataset.d+1));
+  document.querySelectorAll('.it').forEach(el=>{
+    el.ondragstart=e=>{dragFrom=+el.dataset.i;el.classList.add('drag');e.dataTransfer.effectAllowed='move'};
+    el.ondragend=()=>el.classList.remove('drag');
+    el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
+    el.ondragleave=()=>el.classList.remove('over');
+    el.ondrop=e=>{e.preventDefault();el.classList.remove('over');if(dragFrom!==null)move(dragFrom,+el.dataset.i);dragFrom=null};
+  });
+}
+function move(a,b){if(b<0||b>=SONGS.length||a===b)return;const [x]=SONGS.splice(a,1);SONGS.splice(b,0,x);mark()}
+au.onended=au.onpause=()=>render();
+
+$('folderBtn').onclick=()=>$('folder').click();
+$('folder').onchange=e=>{local={};let k=0;for(const f of e.target.files){if(/^\d{3}\.m4a$/.test(f.name)){local[f.name]=URL.createObjectURL(f);k++}}
+  $('folderNote').textContent=k?`目前試聽：本機資料夾（${k} 首）`:'這個資料夾裡沒有 001.m4a 這種檔，還是播網站上的';};
+
+$('saveBtn').onclick=async()=>{
+  say('儲存中…');
+  const body=JSON.stringify(SONGS.map(s=>({n:s.n,title:s.title,on:s.on})),null,1);
+  const r=await fetch(api(PATH),{method:'PUT',headers:hdr(),body:JSON.stringify({message:'v3 播放清單：後台更新順序／開關',content:b64(body),sha:SHA,branch:'main'})});
+  if(!r.ok){say('儲存失敗：'+r.status+(r.status===409?'（別的地方也改過，先按重新讀取）':''),'err');return}
+  const j=await r.json();SHA=j.content.sha;dirty=false;say('已儲存，前台大約 1 分鐘後更新','ok');
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+</script>
+</body>
+</html>
