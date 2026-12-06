@@ -4,7 +4,7 @@ name: v3-votes
 # ⚠️ GitHub 排程常晚 10～60 分鐘。要馬上更新：Actions → v3-votes → Run workflow。
 on:
   schedule:
-    - cron: '23 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
