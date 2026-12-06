@@ -69,7 +69,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 <body oncontextmenu="return false">
 <div class="wrap">
   <div class="top">
-    <img src="../assets/avatar.png" alt="">
+    <img src="face.jpg" alt="">
     <h1>DEMOOOOO</h1>
     <p id="count"></p>
   </div>
@@ -126,7 +126,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
   function load(n,autoplay=true){ const s=songs.find(x=>x.n===n); if(!s) return; cur=n;
     au.src='a/'+String(n).padStart(3,'0')+'.m4a';
     document.querySelectorAll('.song').forEach(r=>r.classList.toggle('on',+r.dataset.n===n)); $('now').textContent=s.title;
-    if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'陳則皞',artwork:[{src:'../assets/avatar.png',sizes:'320x320',type:'image/png'}]}); }
+    if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'陳則皞',artwork:[{src:'face.jpg',sizes:'480x480',type:'image/jpeg'}]}); }
     try{ window.goatcounter && goatcounter.count({path:'v3-play-'+n,title:s.title,event:true}); }catch(e){}   // 播放統計（GoatCounter 只算人頭，同人重聽不重算）
     if(autoplay) au.play().catch(()=>{}); }
   function step(d){ if(!order.length) rebuild(); if(!order.length) return;
