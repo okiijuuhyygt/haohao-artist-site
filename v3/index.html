@@ -65,11 +65,14 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 .item{display:grid;grid-template-columns:1fr 44px;align-items:center;border-bottom:1px solid var(--paper-edge)}
 .item .song{border-bottom:0}
 .heart{font:inherit;font-size:20px;background:none;border:0;cursor:pointer;color:var(--ink-mute);height:44px}
-.heart.on{color:var(--ink)}
+.heart.on{color:#b8321f}
 .heart{display:grid;place-items:center;align-content:center}
 .heart svg{display:block}
 .heart small{display:block;font-size:11px;line-height:1;color:var(--ink-mute);margin-top:-2px}
-.item{grid-template-columns:1fr 40px 52px}
+.item{grid-template-columns:1fr 36px 36px 52px}
+.pen{font:inherit;background:none;border:0;cursor:pointer;color:var(--ink-mute);height:44px;display:grid;place-items:center}
+.pen.on{color:var(--ink)}
+.pen.none{visibility:hidden}
 .share{font:inherit;font-size:16px;background:none;border:0;cursor:pointer;color:var(--ink-mute);height:44px}
 .toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;font-size:14px;z-index:20;display:none}
 .toast.show{display:block}
@@ -82,7 +85,16 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 /* 底部播放列 */
 .player{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ink);color:var(--paper);border-top:var(--px) solid var(--brass);padding:12px 16px 16px}
 .player .in{max-width:560px;margin:0 auto}
-.now{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px;color:var(--brass-light)}
+.nowrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.now{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--brass-light)}
+/* 2026-12-07 耗耗：「我想做歌詞」→ 正在播那首有歌詞才出現「詞」鈕，按了從播放列上方展開，捲得動 */
+.lyrbtn{font:inherit;font-size:13px;padding:4px 10px;cursor:pointer;background:transparent;color:var(--paper);border:0;box-shadow:0 0 0 2px var(--paper-edge);border-radius:var(--r)}
+.lyrbtn.on{background:var(--paper);color:var(--ink)}
+.lyrbtn[hidden]{display:none}
+.lyr{position:fixed;left:0;right:0;bottom:var(--pb,180px);z-index:9;background:var(--paper);border-top:var(--px) solid var(--ink);box-shadow:0 -6px 0 rgba(42,31,18,.12);max-height:55vh;overflow:auto;display:none}
+.lyr.show{display:block}
+.lyr .in{max-width:560px;margin:0 auto;padding:18px 20px 24px;white-space:pre-wrap;font-size:16px;line-height:1.9;color:var(--ink)}
+.lyr h3{margin:0 0 10px;font-size:14px;color:var(--brass-deep);font-weight:600}
 /* 2026-12-06 耗耗：「這個 UI 不好看，不要 emoji」（iPhone 把 ⏮⏭ 畫成藍色 emoji、進度條是系統白球）
    → 圖示全部自己畫的 SVG（單色、currentColor），進度條自己做：黃銅色方塊，像素感跟首頁同一套。 */
 .bar{display:flex;align-items:center;gap:10px;font-family:"Cubic 11",monospace;font-size:12px;color:var(--paper-edge)}
@@ -124,7 +136,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   <p class="foot"><a href="admin.html">板主進入</a></p>
 </div>
 <div class="player"><div class="in">
-  <div class="now" id="now">點一首開始播</div>
+  <div class="nowrow"><div class="now" id="now">點一首開始播</div></div>
   <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="進度"><span id="dur">0:00</span></div>
   <div class="ctl">
     <button id="shuffle" class="mute" aria-label="隨機播放" title="隨機播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
@@ -134,6 +146,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
     <button id="loop" class="badge" aria-label="循環" title="全部循環"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 11V8h13M14 5l3 3-3 3M20 13v3H7M10 19l-3-3 3-3"/></svg><b></b></button>
   </div>
 </div></div>
+<div class="lyr" id="lyr"><div class="in"><h3 id="lyrT"></h3><div id="lyrBody"></div></div></div>
 <div class="toast" id="toast"></div>
 <audio id="au" preload="none" controlslist="nodownload"></audio>
 <script>
@@ -144,6 +157,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
 (async function(){
   const base = (await (await fetch('songs.json',{cache:'no-cache'})).json()).filter(s=>s.on!==false);   // 後台關掉的不顯示
   let V={updated_at:'',votes:{}}; try{ V=await (await fetch('votes.json',{cache:'no-cache'})).json(); }catch(e){}
+  let LYR={}; try{ LYR=await (await fetch('lyrics.json',{cache:'no-cache'})).json(); }catch(e){}
   let voted={}; try{ voted=JSON.parse(localStorage.getItem('haohao-v3-voted')||'{}'); }catch(e){}
   const vAt=String(V.updated_at||'').replace(' ','T');
   const count=n=>(V.votes&&V.votes[n]||0) + (voted[n] && (!vAt || voted[n] > vAt) ? 1 : 0);   // 自己剛投的、votes.json 還沒算進去 → 先 +1
@@ -152,9 +166,9 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   const $=id=>document.getElementById(id), au=$('au'), KEY='haohao-v3-mine';
   let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(mine)); }catch(e){} };
-  let view='all', cur=null, shuffle=false, loop='all', order=[];
+  let lyrOpen=null, view='all', cur=null, shuffle=false, loop='all', order=[];
   const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
-  const HO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.5 5.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4M5.2 15.4l3.4 3.4"/></svg>', HF='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.5 5.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4M5.2 15.4l3.4 3.4" stroke="var(--paper)"/></svg>';   // 2026-12-06 耗耗：「愛心改成鉛筆，不要 emoji」→ 自己畫的鉛筆（空心＝沒選、實心＝選了）
+  const HO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>', HF='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>', PEN='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.5 5.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></svg>';   // 2026-12-07 02:19 耗耗：「愛心還回來，筆變歌詞」→ 投票＝自畫愛心，鉛筆＝看那首的歌詞
   const esc=s=>s.replace(/[<>&"]/g,'');
   const visible=()=> view==='mine' ? songs.filter(s=>mine.includes(s.n)) : songs;
   function render(){
@@ -162,9 +176,10 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
     $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : '偶有恐怖谷 請小心服用';   // 2026-12-06 23:53 耗耗改的小標（原「有生之年把下面清空放串流的妄想」）
     $('tabMine').textContent = view==='mine' ? '← 回全部' : `我的清單（${mine.length}）`;
     $('tabMine').classList.toggle('on', view==='mine');
-    $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="share" data-s="${s.n}" aria-label="分享這首" title="分享這首"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="記下這首（投一票）">${mine.includes(s.n)?HF:HO}<small>${count(s.n)||''}</small></button></div>`).join('')
-      : '<div class="empty">還沒有存歌。回全部按歌名旁邊的鉛筆，就會出現在這裡。</div>';
+    $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="share" data-s="${s.n}" aria-label="分享這首" title="分享這首"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button class="pen${(LYR[s.n]||'').trim()?'':' none'}${lyrOpen===s.n?' on':''}" data-p2="${s.n}" aria-label="看歌詞" title="歌詞">${PEN}</button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="喜歡（投一票）">${mine.includes(s.n)?HF:HO}<small>${count(s.n)||''}</small></button></div>`).join('')
+      : '<div class="empty">還沒有存歌。回全部按歌名旁邊的愛心，就會出現在這裡。</div>';
     document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{ rebuild(); load(+b.dataset.n); });
+    document.querySelectorAll('.pen').forEach(b=>b.onclick=()=>showLyr(+b.dataset.p2));
     document.querySelectorAll('.share').forEach(b=>b.onclick=async()=>{ const n=+b.dataset.s, s=songs.find(x=>x.n===n);
       const url=location.origin+location.pathname+'#'+String(n).padStart(3,'0');
       try{ window.goatcounter && goatcounter.count({path:'v3-share-'+n,title:s.title,event:true}); }catch(e){}
@@ -179,6 +194,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   function rebuild(){ order=visible().map(s=>s.n); if(shuffle){ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];} } }
   function load(n,autoplay=true){ const s=songs.find(x=>x.n===n); if(!s) return; cur=n;
     au.src='a/'+String(n).padStart(3,'0')+'.m4a';
+
     document.querySelectorAll('.song').forEach(r=>r.classList.toggle('on',+r.dataset.n===n)); $('now').textContent=s.title;
     if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'陳則皞',artwork:[{src:'face.jpg',sizes:'480x480',type:'image/jpeg'}]}); }
     if(autoplay){ try{ window.goatcounter && goatcounter.count({path:'v3-play-'+n,title:s.title,event:true}); }catch(e){}   // 播放統計（GoatCounter 只算人頭，同人重聽不重算）
@@ -203,6 +219,11 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   au.ontimeupdate=()=>{ $('cur').textContent=fmt(au.currentTime); $('dur').textContent=fmt(au.duration); if(au.duration){ $('seek').value=au.currentTime/au.duration*1000; $('seek').style.setProperty('--p',(au.currentTime/au.duration*100)+'%'); } };
   $('seek').oninput=e=>{ if(au.duration) au.currentTime=e.target.value/1000*au.duration; };
   if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('nexttrack',()=>step(1)); navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1)); }
+  function showLyr(n){ const s=songs.find(x=>x.n===n); if(!s) return;
+    if(lyrOpen===n){ lyrOpen=null; $('lyr').classList.remove('show'); render(); return; }
+    lyrOpen=n; $('lyrT').textContent=s.title; $('lyrBody').textContent=(LYR[n]||'').trim();
+    document.documentElement.style.setProperty('--pb', document.querySelector('.player').offsetHeight+'px');
+    $('lyr').classList.add('show'); $('lyr').scrollTop=0; render(); }
   function toast(m){ const e=$('toast'); e.textContent=m; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('show'),2200); }
   render(); rebuild();
   // 2026-12-06 耗耗：「每首歌有分享的連結」→ 網址 #NNN（音檔編號）進來就停在那首、捲到眼前，按 ▶ 就從這首播

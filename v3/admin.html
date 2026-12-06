@@ -44,6 +44,11 @@ button.ghost{background:var(--bg2);color:var(--ink)}
 .pl.on{background:var(--light)}
 .right{display:flex;gap:6px;align-items:center}
 .mv{padding:4px 8px;font-size:12px;box-shadow:2px 2px 0 var(--ink);background:var(--bg);color:var(--ink)}
+.ly{padding:4px 8px;font-size:12px;box-shadow:2px 2px 0 var(--ink);background:var(--bg);color:var(--ink)}
+.ly.has{background:var(--light)}
+.lybox{grid-column:1/-1;display:none;padding:4px 0 8px}
+.lybox.show{display:block}
+.lybox textarea{width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.8;background:var(--bg);color:var(--ink);border:0;box-shadow:0 0 0 2px var(--edge);padding:10px}
 .st{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right;min-width:92px}
 .sw{display:flex;gap:4px;align-items:center;font-size:12px;cursor:pointer;white-space:nowrap}
 .sw input{width:18px;height:18px;accent-color:var(--green)}
@@ -103,7 +108,7 @@ const api=p=>`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/$
 const hdr=()=>({'Authorization':'Bearer '+localStorage.getItem(LS_KEY),'Accept':'application/vnd.github+json'});
 const b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
-let SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null, STATS={votes:{},plays:{},updated_at:''};
+let LYR={}, LSHA=null, openLy=null, SONGS=[], SHA=null, dirty=false, local={}, playing=null, dragFrom=null, STATS={votes:{},plays:{},updated_at:''};
 function say(m,c){const e=$('status');e.textContent=m||'';e.className='status '+(c||'')}
 function mark(){dirty=true;say('有改動，還沒儲存','err');render()}
 
@@ -125,6 +130,7 @@ async function load(){
   if(!r.ok){say('讀取失敗：'+r.status,'err');return}
   const j=await r.json();SHA=j.sha;SONGS=JSON.parse(unb64(j.content)).map(s=>({...s,on:s.on!==false}));
   try{STATS=await (await fetch('votes.json?t='+Date.now())).json()}catch(e){}
+  try{ const lr=await fetch(api('v3/lyrics.json')+'?ref=main&t='+Date.now(),{headers:hdr()}); if(lr.ok){ const lj=await lr.json(); LSHA=lj.sha; LYR=JSON.parse(unb64(lj.content)); } }catch(e){}
   dirty=false;render();say('已讀取'+(STATS.updated_at?`（票數／聽過人數更新到 ${STATS.updated_at}）`:''),'ok');
 }
 $('reloadBtn').onclick=()=>{if(dirty&&!confirm('有改動還沒儲存，確定要丟掉嗎？'))return;load()};
@@ -137,13 +143,17 @@ function render(){
     <span class="grip" title="拖曳排序">☰</span><span class="pos">${i+1}</span>
     <button class="pl${playing===s.n?' on':''}" data-p="${s.n}" type="button" aria-label="試聽">${playing===s.n&&!au.paused?'❚❚':'▶'}</button>
     <input class="t" value="${s.title.replace(/"/g,'&quot;')}" data-t="${i}" aria-label="歌名">
+    <button class="ly${(LYR[s.n]||'').trim()?' has':''}" data-l="${s.n}" type="button" title="歌詞">詞</button>
     <span class="st" title="♡ 票數／聽過的人數（每小時更新）">♥ ${STATS.votes?.[s.n]||0}　聽 ${STATS.plays?.[s.n]||0}</span>
     <span class="right"><button class="mv" data-u="${i}" type="button">↑</button><button class="mv" data-d="${i}" type="button">↓</button>
-    <label class="sw"><input type="checkbox" data-o="${i}" ${s.on?'checked':''}>公開</label></span></div>`).join('');
+    <label class="sw"><input type="checkbox" data-o="${i}" ${s.on?'checked':''}>公開</label></span>
+    <div class="lybox${openLy===s.n?' show':''}"><textarea data-lt="${s.n}" placeholder="把歌詞貼在這裡（空白＝前台不出現「詞」鈕）">${(LYR[s.n]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></div></div>`).join('');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p;
     if(playing===n&&!au.paused){au.pause();render();return}
     if(playing!==n){au.src=src(n);playing=n} au.play().then(render).catch(e=>say('播不出來：這首可能還沒上網站，按「用本機資料夾試聽」','err'));});
   document.querySelectorAll('[data-t]').forEach(x=>x.onchange=()=>{SONGS[+x.dataset.t].title=x.value.trim()||SONGS[+x.dataset.t].title;mark()});
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;openLy=openLy===n?null:n;render()});
+  document.querySelectorAll('[data-lt]').forEach(x=>x.oninput=()=>{LYR[+x.dataset.lt]=x.value;dirty=true;say('有改動，還沒儲存','err')});
   document.querySelectorAll('[data-o]').forEach(x=>x.onchange=()=>{SONGS[+x.dataset.o].on=x.checked;mark()});
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>move(+b.dataset.u,+b.dataset.u-1));
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(+b.dataset.d,+b.dataset.d+1));
@@ -172,7 +182,12 @@ $('saveBtn').onclick=async()=>{
   const body=JSON.stringify(SONGS.map(s=>({n:s.n,title:s.title,on:s.on})),null,1);
   const r=await fetch(api(PATH),{method:'PUT',headers:hdr(),body:JSON.stringify({message:'v3 播放清單：後台更新順序／開關',content:b64(body),sha:SHA,branch:'main'})});
   if(!r.ok){say('儲存失敗：'+r.status+(r.status===409?'（別的地方也改過，先按重新讀取）':''),'err');return}
-  const j=await r.json();SHA=j.content.sha;dirty=false;say('已儲存，前台大約 1 分鐘後更新','ok');
+  const j=await r.json();SHA=j.content.sha;
+  const clean={};for(const k in LYR){if(String(LYR[k]).trim())clean[k]=String(LYR[k]).replace(/\r/g,'')}
+  const lb={message:'v3 歌詞：後台更新',content:b64(JSON.stringify(clean,null,1)),branch:'main'};if(LSHA)lb.sha=LSHA;
+  const r2=await fetch(api('v3/lyrics.json'),{method:'PUT',headers:hdr(),body:JSON.stringify(lb)});
+  if(!r2.ok){say('順序已存，歌詞儲存失敗：'+r2.status,'err');return}
+  LSHA=(await r2.json()).content.sha;dirty=false;say('已儲存，前台大約 1 分鐘後更新','ok');
 };
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
 </script>
