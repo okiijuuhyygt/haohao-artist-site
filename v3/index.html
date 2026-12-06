@@ -147,7 +147,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   const visible=()=> view==='mine' ? songs.filter(s=>mine.includes(s.n)) : songs;
   function render(){
     const vs=visible();
-    $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : '有生之年把下面清空放串流的妄想';   // 2026-12-06 耗耗定的小標
+    $('count').textContent = view==='mine' ? `我的清單 ${vs.length} 首` : '偶有恐怖谷 請小心服用';   // 2026-12-06 23:53 耗耗改的小標（原「有生之年把下面清空放串流的妄想」）
     $('tabMine').textContent = view==='mine' ? '← 回全部' : `我的清單（${mine.length}）`;
     $('tabMine').classList.toggle('on', view==='mine');
     $('list').innerHTML = vs.length ? vs.map((s,i)=>`<div class="item"><button class="song${cur===s.n?' on':''}" data-n="${s.n}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(s.title)}</span></button><button class="share" data-s="${s.n}" aria-label="分享這首" title="分享這首"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button class="heart${mine.includes(s.n)?' on':''}" data-h="${s.n}" aria-label="記下這首（投一票）">${mine.includes(s.n)?HF:HO}<small>${count(s.n)||''}</small></button></div>`).join('')
