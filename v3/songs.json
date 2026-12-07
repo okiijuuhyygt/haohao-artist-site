@@ -367,7 +367,7 @@
  {
   "n": 86,
   "title": "譬言",
-  "on": true
+  "on": false
  },
  {
   "n": 88,
@@ -377,12 +377,12 @@
  {
   "n": 16,
   "title": "怪怪的吉他手",
-  "on": true
+  "on": false
  },
  {
   "n": 91,
   "title": "靠北生活",
-  "on": true
+  "on": false
  },
  {
   "n": 95,
@@ -557,7 +557,7 @@
  {
   "n": 1,
   "title": "三餅3秒",
-  "on": true
+  "on": false
  },
  {
   "n": 2,
