@@ -105,6 +105,9 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);l
 .bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4px;background:var(--paper);border:0;box-shadow:0 0 0 2px var(--brass);border-radius:0}
 .bar input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--paper);border:0;box-shadow:0 0 0 2px var(--brass);border-radius:0}
 .ctl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px}
+/* 音量條：只在有滑鼠的電腦出現（iPhone 網頁改不了音量，用側鍵）2026-12-15 耗耗 */
+.player .vol{display:none;margin-top:10px}
+@media (hover:hover) and (pointer:fine){.player .vol{display:flex}}
 /* 2026-12-06 23:19 耗耗：「統一上面的按鈕＋圓角」→ 五顆都用「我的清單」那顆的黃銅按鈕（--btn-skin），全部圓角 --r。
    隨機／循環：開著＝反黑壓下去（見下方 .on），關著＝正常黃銅凸起。 */
 .ctl button{width:50px;height:46px;padding:0;cursor:pointer;display:grid;place-items:center;
@@ -145,6 +148,7 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
     <button id="next" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
     <button id="loop" class="badge" aria-label="循環" title="全部循環"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 11V8h13M14 5l3 3-3 3M20 13v3H7M10 19l-3-3 3-3"/></svg><b></b></button>
   </div>
+  <div class="bar vol"><span>音量</span><input id="vol" type="range" min="0" max="100" value="100" aria-label="音量"><span id="volN">100</span></div>
 </div></div>
 <div class="lyr" id="lyr"><div class="in"><h3 id="lyrT"></h3><div id="lyrBody"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -166,6 +170,9 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
   let SET={rank:true}; try{ SET=Object.assign(SET, await (await fetch('settings.json',{cache:'no-cache'})).json()); }catch(e){}
   const songs = SET.rank ? [...base].sort((a,b)=>count(b.n)-count(a.n) || rank.get(a.n)-rank.get(b.n)) : [...base];
   const $=id=>document.getElementById(id), au=$('au'), KEY='haohao-v3-mine';
+  (()=>{const v=$('vol'),n=$('volN');let x=100;try{const g=localStorage.getItem('haohao-v3-vol');if(g!==null)x=+g}catch(e){}
+    const set=y=>{au.volume=y/100;v.value=y;n.textContent=y;v.style.setProperty('--p',y+'%');try{localStorage.setItem('haohao-v3-vol',y)}catch(e){}};
+    set(isNaN(x)?100:x);v.addEventListener('input',()=>set(+v.value));})();
   let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(mine)); }catch(e){} };
   let lyrOpen=null, view='all', cur=null, shuffle=false, loop='all', order=[], want=false;
