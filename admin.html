@@ -381,6 +381,7 @@ async function upload(file, done){
 }
 
 /* ── 存 ───────────────────────────────── */
+let SAVING = false, PREV_SHA = null;
 $('saveBtn').onclick = async () => {
   if(!DATA){ say('還沒讀到資料','err'); return; }
   const socials = [];
@@ -407,19 +408,41 @@ $('saveBtn').onclick = async () => {
     footer:{ text:$('ft_text').value.trim() }
   };
 
-  say('儲存中…');
-  // 🩸 存之前一定要重抓 sha —— 中間如果有人(或我)改過,拿舊 sha 會 409
-  const cur = await fetch(api(CONTENT_PATH)+'?t='+Date.now(), { headers: hdr() });
-  if(cur.ok) SHA = (await cur.json()).sha;
+  if(SAVING) return;                   // 連點兩下，第二下不送
+  SAVING = true;
+  // 停下來不存：畫面上打好的字都不動，下面那排文字＋跳出提示都講清楚
+  const halt = m => { say(m,'err'); alert(m); };
+  const STALE = '網站上有更新的版本。先把你剛改的字複製起來，按重新讀取，再貼上去存。';
+  try{
+    say('儲存中…');
+    /* 🩸 2027-01-01 耗耗核可：舊分頁不能蓋掉新內容。
+       以前是存之前重抓最新 sha 直接拿來用，GitHub 永遠放行，等於沒檢查。
+       現在：線上最新的 sha 要等於「這個分頁讀到的那份」(SHA) 才存，而且送出去的是 SHA，
+       抓完到送出之間有人改過，GitHub 會回 409，一樣擋下。
+       PREV_SHA＝這個分頁自己剛蓋掉的那份：剛存完馬上再存，GitHub 可能還回舊的，不能被自己擋。 */
+    let live = null;
+    try{
+      const cur = await fetch(api(CONTENT_PATH)+'?ref=main&t='+Date.now(), { headers: hdr(), cache:'no-store' });
+      if(cur.ok) live = (await cur.json()).sha;
+    }catch(e){}
+    if(!SHA || !live){ halt('沒有存：現在連不到網站，沒辦法確認線上是不是最新的。你打的字還在，等一下再按一次儲存。'); return; }
+    if(live !== SHA && live !== PREV_SHA){ halt(STALE); return; }
 
-  const r = await fetch(api(CONTENT_PATH), {
-    method:'PUT', headers:{...hdr(),'Content-Type':'application/json'},
-    body: JSON.stringify({ message:'後台更新內容', content: b64(JSON.stringify(out,null,2)+'\n'), sha: SHA })
-  });
-  if(!r.ok){ say('儲存失敗:'+r.status+'(可以按「重新讀取」再試一次)','err'); return; }
-  DATA = out; SHA = (await r.json()).content.sha;
-  DIRTY = false;                       // 存好了 → 「回首頁」就不用再問一次
-  say('存好了。網站大約一分鐘後更新。','ok');
+    let r;
+    try{
+      r = await fetch(api(CONTENT_PATH), {
+        method:'PUT', headers:{...hdr(),'Content-Type':'application/json'},
+        body: JSON.stringify({ message:'後台更新內容', content: b64(JSON.stringify(out,null,2)+'\n'), sha: SHA })
+      });
+    }catch(e){ halt('網路斷了，不確定有沒有存進去。先把你剛改的字複製起來，按重新讀取看看。'); return; }
+    if(r.status===409){ halt(STALE); return; }
+    if(!r.ok){ say('儲存失敗:'+r.status+'(你打的字還在，等一下再試一次)','err'); return; }
+    const saved = (await r.json()).content.sha;
+    if(saved !== SHA) PREV_SHA = SHA;
+    DATA = out; SHA = saved;
+    DIRTY = false;                       // 存好了 → 「回首頁」就不用再問一次
+    say('存好了。網站大約一分鐘後更新。','ok');
+  } finally { SAVING = false; }
 };
 
 /* ── 回首頁(2026-08-09 耗耗:「應該要有一個按鈕可以讓我回到首頁,我不用登出啊」)──
