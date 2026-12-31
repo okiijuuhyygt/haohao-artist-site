@@ -49,8 +49,6 @@ button.small{padding:7px 12px;font-size:12px}
 .card{background:var(--navy-2);box-shadow:0 0 0 2px var(--navy-3);padding:20px 18px;margin:0 0 18px}
 .card h2{font-size:15px;margin:0 0 4px;letter-spacing:.06em}
 .card .hint{color:var(--grey);font-size:12px;margin:0 0 8px}
-/* 2027-01-01 耗耗：自介有兩份（index.html 給搜尋引擎讀、content.json 給畫面），提醒他改之前先說一聲 */
-.card .warn{margin:0 0 10px;padding:10px 12px;background:var(--navy);border-left:4px solid var(--red);color:var(--red);font-size:14px;font-weight:700;line-height:1.7}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:620px){.row{grid-template-columns:1fr}}
 .sub-item{background:var(--navy);padding:14px;box-shadow:0 0 0 2px var(--navy-3);margin-top:12px}
@@ -64,6 +62,17 @@ button.small{padding:7px 12px;font-size:12px}
   display:flex;gap:12px;align-items:center;justify-content:flex-end;
 }
 .bar .status{margin-right:auto;font-size:13px;color:var(--grey)}
+/* 2027-01-01 手機：六個東西擠一排，字被壓成直的 → 狀態文字自己一列，按鈕橫排、換行成兩列 */
+@media(max-width:620px){
+  .wrap{padding-bottom:190px}
+  .bar{flex-wrap:wrap;gap:10px;padding:10px 12px 14px}
+  .bar .status{flex:0 0 100%;margin:0}
+  .bar .status:empty{display:none}
+  .bar>button,.bar>a{flex:1 1 auto}
+  .bar>a>button{width:100%}
+  #saveBtn{flex:2 1 55%} #logoutBtn{flex:1 1 25%}
+  .bar button{min-height:44px;padding:8px 10px;font-size:14px;white-space:nowrap}
+}
 
 /* 訪客數（2026-11-19）：讀同站的 stats.json，每天早上 GitHub Actions 自動更新。前台不顯示。 */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -185,7 +194,7 @@ button.small{padding:7px 12px;font-size:12px}
     <h2>我是則皞</h2>
     <div class="switch"><input type="checkbox" id="ab_on"><label for="ab_on" style="margin:0">顯示</label></div>
     <label>標題</label><input id="ab_title">
-    <label>內文(空一行 = 分段)</label><p class="warn" id="abWarn">要改這段字，先跟小悠說一聲。從這裡改，畫面會換掉，但 Google 讀到的還是舊的。</p>
+    <label>內文(空一行 = 分段)</label><p class="hint" id="abSync">存檔後一兩分鐘，Google 讀的那份會自己跟著換。</p>
     <textarea id="ab_body" style="min-height:260px"></textarea>
     <label>落款</label><input id="ab_sig">
   </div>
