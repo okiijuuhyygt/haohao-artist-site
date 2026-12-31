@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>陳則皞</title>
-<meta name="description" content="陳則皞 — 暫時陪伴你走過一段小日子。">
+<meta name="description" content="陳則皞（Hao），台灣創作歌手、音樂製作人。也許聽完後會耳蟲一下子，也許是我說的話，可以暫解一點孤獨感。">
+<link rel="canonical" href="https://haohao.mralleys.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="陳則皞">
 <meta property="og:description" content="暫時陪伴你走過一段小日子">
@@ -383,6 +384,7 @@ img{max-width:100%;display:block}
 .about p{margin:0 0 18px;font-size:14.5px;line-height:2.1;color:var(--ink-soft)}
 .about p:last-of-type{margin-bottom:0}
 .about__sig{margin-top:20px;text-align:right;color:var(--ink-mute);font-size:12px}
+.about .about__id{margin:0 0 6px;font-size:12px;line-height:1.7;color:var(--ink-mute)}
 
 .foot{
   margin-top:48px;text-align:center;
@@ -450,10 +452,23 @@ img{max-width:100%;display:block}
     <div class="items" id="itemsList"></div>
   </section>
 
-  <section class="about blk" id="about" hidden>
-    <h2 id="aboutTitle"></h2>
-    <div id="aboutBody"></div>
-    <p class="about__sig" id="aboutSig"></p>
+  <!-- 自介（2027-01-01 耗耗定案：用他自己寫的 Spotify 自介，一字不改）。
+       文字直接寫在 HTML，不跑 JavaScript 的搜尋引擎／AI 才讀得到；開頁後 JS 會用 content.json 的 about 再填一次。
+       所以改字要兩邊一起改（後台只改得到 content.json）。 -->
+  <section class="about blk" id="about">
+    <p class="about__id">陳則皞（Hao），台灣創作歌手、音樂製作人</p>
+    <h2 id="aboutTitle">📓 我是則皞</h2>
+    <div id="aboutBody">
+      <p>安安，我是則皞，那個字跟"皓"同音，喜歡97以前的老港片，周星馳和古惑仔是童年的樂趣，也喜歡《讓子彈飛》或是《愛在》三部曲這種陽剛或浪漫的片，MBTI是INFJ的摩羯座大叔，魏斯安德森滿足這樣的強迫症性格，最喜歡的咖啡店是古亭的Sugar Man，台中人、喜歡吃炒麵。</p>
+      <p>《十七樓》是一張想在租屋處完成的專輯。租期將近五年的時間，數不清有多少崩潰做音樂的日子，很多開心的日子，感傷的日子，窗戶外可以看出去的山，夜晚燈火通明像個小九份，抽菸的片刻，酗酒的時光，而我會不會來不及。</p>
+      <p>有種想要把所有事情全部一次到位的衝動，想做的事情太多，計畫好再執行可能又要拖延到不知道什麼時候，所以很多音樂總是一氣呵成，我不敢說我的歌能有多少影響力，一定不是那種</p>
+      <p>「欸！你聽陳則皞喔，很屌欸。」</p>
+      <p>想像中比較是</p>
+      <p>「他喔…不太會形容，反正就是音樂人。」<br>也許聽完後會耳蟲一下子，也許是我說的話，可以暫解一點孤獨感。</p>
+      <p>台北的疏離我很喜歡，十七樓這張，我也會順由初衷在新店完成，拖著33歲的身體，告訴自己還行還行，我始終不想用懷才不遇或是受害者的角色看待音樂人這個身份，這麼任性又愉悅的選擇，是一種自我追求的過程，我是滿足的。</p>
+      <p>「可能骨子裡有些許成份的自信吧！但同時我也超怪，所以你們需要接受我很怪這件事，才華本身才有意義，不然我就只是一個會自己發出聲音的怪人而已。」</p>
+    </div>
+    <p class="about__sig" id="aboutSig">-寫於2025/2/20的日記</p>
   </section>
 
   <p class="foot" id="foot"></p>
