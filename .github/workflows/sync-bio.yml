@@ -1,0 +1,36 @@
+name: sync-bio
+# 2027-01-01 耗耗：後台改「我是則皞」→ content.json 一更新，把同一段字寫進 index.html（給不跑 JS 的搜尋引擎／AI 讀）。
+# 有變才 commit。不會自己觸發自己：只看 content.json，而這支只 commit index.html（而且 GITHUB_TOKEN 推的 commit 本來就不觸發 workflow）。
+# 失敗＝GitHub 寄失敗信（跟 v3-votes、visitor-stats 同一條，早報會看到），index.html 保持原樣。
+# 手動跑：Actions → sync-bio → Run workflow（可選分支，在測試分支跑只會推回那個分支）。
+on:
+  push:
+    branches: [main]
+    paths: ['content.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "sync-bio-${{ github.ref_name }}", cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # 拿分支最新的，不是觸發當下那顆，免得排隊時用到舊內容
+      - name: sync and push (only if changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            python3 .github/scripts/sync-bio.py
+            git add index.html
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "自介同步：content.json → index.html"
+            if git push; then exit 0; fi
+            # 推的時候剛好有別人推過：退回遠端最新，用最新的 content.json 重算一次
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard FETCH_HEAD
+          done
+          echo "::error::推了三次都被擋"; exit 1

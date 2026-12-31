@@ -452,9 +452,9 @@ img{max-width:100%;display:block}
     <div class="items" id="itemsList"></div>
   </section>
 
-  <!-- 自介（2027-01-01 耗耗定案：用他自己寫的 Spotify 自介，一字不改）。
-       文字直接寫在 HTML，不跑 JavaScript 的搜尋引擎／AI 才讀得到；開頁後 JS 會用 content.json 的 about 再填一次。
-       所以改字要兩邊一起改（後台只改得到 content.json）。 -->
+  <!-- 自介（2027-01-01 耗耗定案：用他自己寫的 Spotify 自介）。文字直接寫在 HTML，不跑 JavaScript 的搜尋引擎／AI 才讀得到。
+       下面兩個 bio 標記之間由 .github/workflows/sync-bio.yml 從 content.json（後台）自動產生，不要手改，標記也不要刪。 -->
+<!-- bio:start -->
   <section class="about blk" id="about">
     <p class="about__id">陳則皞（Hao），台灣創作歌手、音樂製作人</p>
     <h2 id="aboutTitle">📓 我是則皞</h2>
@@ -470,6 +470,7 @@ img{max-width:100%;display:block}
     </div>
     <p class="about__sig" id="aboutSig">-寫於2025/2/20的日記</p>
   </section>
+  <!-- bio:end -->
 
   <p class="foot" id="foot"></p>
   <p style="text-align:center;margin:0"><a class="foot__admin" href="admin.html">系統登入</a></p>
