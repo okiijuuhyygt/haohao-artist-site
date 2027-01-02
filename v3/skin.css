@@ -1,0 +1,70 @@
+/* =========================================================
+   DEMOOOOO 播放清單頁的手繪皮膚（2027-01-02；耗耗：「一起換」，點過去要像還在同一個房間裡）
+   工具產的檔：原稿在 workspace/drafts/20270102-個人網站換皮/工具/skin-v3.src.css，跑 組v3.py。直接改這個檔下次會被蓋掉。
+   index.html 原本那段 <style>、歌單、播放程式、後台欄位、追蹤碼都沒動；這個檔載在後面蓋外觀（只有 <html class="skh"> 時生效）。
+   退回舊樣子：拿掉 index.html 裡 <!-- SKV:head --> 那一段，或 git revert 這一筆。
+   ========================================================= */
+@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102d) format("woff2");font-weight:400;font-display:swap}
+.skh{--page:#efe3c9;--old:#e2cfa6;--sheet:#f1e6cd;--ink:#2b221e;--title:#3a312c;--soft:#58483b;--red:#c14a33;--red2:#a33a26;--night:#46504e;--wall:#55646b;--barc:#3b2f28;--cream:#f0e4c8;--dim:#d3cbb2;--tape:#e3c46f;
+  --hei:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --display:"Sk Marker","LXGW Marker Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --blob:9px 6px 10px 7px/7px 10px 6px 9px;color-scheme:light;background:var(--page)}
+.skh body{position:relative;min-height:100vh;background:var(--page);background-image:none;color:var(--ink);font-family:var(--hei)}
+.skh body::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.5;background:url(../assets/skin/grain.png?v=20270102d) 0 0/224px}
+.skh :is(a,button,input):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.skh .wrap{max-width:none;padding:0 0 236px}
+.skh .wrap>*{max-width:620px;margin-left:auto;margin-right:auto}
+/* 上面：同一個房間的牆和窗 */
+/* 頭像和標題後面是素面的牆；房間縮成一條放在下面（手機）或右邊（電腦） */
+.skh .top{max-width:none;padding:26px 16px 158px;color:var(--cream);background:linear-gradient(rgba(50,60,66,.18),rgba(50,60,66,.18)),url(room.svg?v=20270102d) 44% 100%/auto 168px no-repeat,linear-gradient(var(--wall) calc(100% - 37px),#6b4a33 0);border-bottom:5px solid var(--ink)}
+.skh .top img{width:112px;margin-bottom:10px;filter:drop-shadow(3px 4px 0 rgba(20,14,10,.45))}
+.skh .top h1{margin:0 0 2px;font:400 40px/1.25 var(--display);font-synthesis:none;letter-spacing:.05em;color:var(--cream);text-shadow:0 3px 0 rgba(20,14,10,.45)}
+.skh .top p{font:500 15px/1.7 var(--hei);letter-spacing:.06em;color:var(--cream)}
+.skh .tabs{margin:26px auto 18px;padding:0 16px}
+.skh .mybtn{max-width:320px;padding:11px 16px;font:400 20px/1.45 var(--display);font-synthesis:none;letter-spacing:.03em;color:var(--cream);background:var(--red2);border:2.5px solid var(--ink);border-radius:var(--blob);box-shadow:3px 4px 0 rgba(43,29,18,.4);transition:transform .08s,box-shadow .08s}
+.skh .mybtn:hover{transform:translate(-1px,-1px)}
+.skh .mybtn:active{transform:translate(3px,4px);box-shadow:none}
+.skh .mybtn.on{background:var(--night)}
+/* 歌單：一張長長的歌單紙 */
+.skh #list{width:calc(100% - 24px);padding:8px 12px 12px;background:#f6efdc;border:2.5px solid var(--ink);border-radius:10px 7px 12px 8px/8px 12px 7px 10px;box-shadow:4px 6px 0 rgba(43,29,18,.28)}
+.skh .genre{margin:24px 0 6px;padding-bottom:6px;font:400 19px/1.5 var(--display);font-synthesis:none;color:var(--title);border-bottom:2px solid var(--ink)}
+.skh .item{border-bottom:1.5px dashed rgba(43,34,30,.3)}
+.skh .item:last-child{border-bottom:0}
+.skh .song{font:400 16px/1.6 var(--hei);color:var(--ink);padding:12px 4px;border-radius:6px 4px 7px 4px}
+.skh .song .n{font:400 15px/1 var(--display);font-synthesis:none;color:var(--red2)}
+.skh .song:hover{background:rgba(226,207,166,.7)}
+.skh .song.on{background:var(--tape);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--ink)}
+.skh .song.on .n{color:var(--ink)}
+.skh :is(.heart,.pen,.share){color:var(--soft)}
+.skh .heart.on{color:var(--red)}
+.skh .heart small{color:var(--soft)}
+.skh .pen.on{color:var(--ink)}
+.skh .empty{color:var(--soft);font:400 15px/1.8 var(--hei)}
+.skh .foot a{color:#cdbb93}
+.skh .foot a:hover{color:var(--soft)}
+.skh .toast{z-index:40;background:var(--ink);color:var(--cream);border-radius:var(--blob);font:400 14px/1.6 var(--hei)}
+/* 底下的播放列：一台卡帶機 */
+.skh .player{z-index:31;background:var(--barc);color:var(--cream);border-top:5px solid var(--ink);box-shadow:0 -1px 0 #57473c inset;padding:12px 16px 16px}
+.skh .player .in{max-width:620px}
+.skh .now{font:400 19px/1.5 var(--display);font-synthesis:none;color:var(--cream)}
+.skh .lyrbtn{color:var(--cream);box-shadow:none;border:2px solid var(--dim);border-radius:var(--blob)}
+.skh .lyrbtn.on{background:var(--cream);color:var(--ink);border-color:var(--ink)}
+.skh .bar{font:400 13px/1 var(--hei);font-variant-numeric:tabular-nums;color:var(--dim)}
+.skh .bar input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:linear-gradient(var(--tape),var(--tape)) 0/var(--p,0%) 100% no-repeat,#5b4a3e;box-shadow:0 0 0 1.5px var(--ink)}
+.skh .bar input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:#5b4a3e}
+.skh .bar input[type=range]::-moz-range-progress{height:7px;border-radius:4px;background:var(--tape)}
+.skh .bar input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6px;background:var(--cream);border:2.5px solid var(--ink);border-radius:50%;box-shadow:none}
+.skh .bar input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--cream);border:2.5px solid var(--ink);border-radius:50%;box-shadow:none}
+.skh .player .vol .spk{color:var(--dim)}
+.skh .player .ctl button{color:var(--cream);background:var(--red2);border:2.5px solid var(--ink);border-radius:var(--blob);box-shadow:3px 4px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+.skh .player .ctl button:nth-child(2n){border-radius:7px 10px 6px 9px/9px 6px 10px 7px}
+.skh .player .ctl button:active{transform:translate(3px,4px);box-shadow:none}
+.skh .player .ctl button.on{background:var(--ink);color:var(--tape);border-color:var(--tape);transform:translate(3px,4px);box-shadow:none}
+.skh .player .ctl button.mute{background:#6b5648}
+.skh .ctl .play{border-radius:50%!important;width:62px;height:62px}
+.skh .ctl .badge b{font:700 10px/1 var(--hei)}
+.skh .lyr{z-index:31;background:var(--sheet);border-top:4px solid var(--ink);box-shadow:0 -6px 0 rgba(43,29,18,.14)}
+.skh .lyr .in{max-width:620px;font:400 16px/2 var(--hei);color:var(--ink)}
+.skh .lyr h3{font:400 18px/1.5 var(--display);font-synthesis:none;color:var(--title)}
+@media(min-width:900px){.skh .top{padding:44px 16px 40px;background-image:linear-gradient(rgba(50,60,66,.18),rgba(50,60,66,.18)),url(room.svg?v=20270102d),linear-gradient(var(--wall) 74.6%,#3f3027 0,#3f3027 77.2%,#6b4a33 0);background-size:auto,auto 118%,auto;background-position:0 0,calc(50% + 470px) 100%,0 0}.skh .top h1{font-size:52px}.skh .top img{width:128px}}
+@media(prefers-reduced-motion:reduce){.skh *{transition:none!important}}

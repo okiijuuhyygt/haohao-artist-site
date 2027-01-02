@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="skh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -127,6 +127,11 @@ button:focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
 .ctl .badge{position:relative}
 .ctl .badge b{position:absolute;right:5px;bottom:3px;font:700 10px/1 "Cubic 11",monospace}
 </style>
+<!-- SKV:head -->
+<!-- 2027-01-02 手繪皮膚：上面那段原本的 <style> 一行沒動。退回舊樣子：拿掉這一段（到 /SKV:head 為止），並把 <html> 的 class="skh" 拿掉。由 組v3.py 產生。 -->
+<link rel="preload" as="font" type="font/woff2" href="marker.woff2?v=20270102d" crossorigin>
+<link rel="stylesheet" href="skin.css?v=20270102d">
+<!-- /SKV:head -->
 </head>
 <body oncontextmenu="return false">
 <div class="wrap">
