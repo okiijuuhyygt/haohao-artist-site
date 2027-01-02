@@ -6,7 +6,7 @@
    退回舊樣子：拿掉 index.html 裡 <!-- SKH:head --> 那一段的 <link>（開場的圖會自己藏起來），或 git revert。
    字：名字、長文、說明＝黑體（系統字，一定有「皞」）；按鈕和小標＝手寫字（抽字小檔 marker.woff2）。
    ========================================================= */
-@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102b) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102d) format("woff2");font-weight:400;font-display:swap}
 .skh{--sk-on:1;--page:#efe3c9;--old:#e2cfa6;--sheet:#f1e6cd;--ink:#2b221e;--title:#3a312c;--soft:#58483b;--red:#c14a33;--red2:#a33a26;--night:#46504e;--wall:#55646b;--bar:#3b2f28;--cream:#f0e4c8;--dim:#d3cbb2;
   --hei:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --display:"Sk Marker","LXGW Marker Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
@@ -16,7 +16,7 @@
 .skh body{position:relative;background:var(--page);background-image:none;color:var(--ink);font-family:var(--hei);line-height:1.9;overflow-x:clip}
 .skh body::before{display:none}
 /* 舊紙的顆粒：一張小圖鋪滿，不動，不擋點按 */
-.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102b) 0 0/224px}
+.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102d) 0 0/224px}
 .skh :is(a,button,input):focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 /* ── 上面兩條：跑馬燈、名字列 ── */
@@ -26,19 +26,55 @@
 .skh .bar__l{color:var(--cream);font:600 14px/1.5 var(--hei);letter-spacing:.1em}
 .skh .bar__r{color:var(--dim)}
 
-/* ── 開場：夜裡的房間 ── */
-.skh .wrap{max-width:680px;padding:0 20px 84px}
-.skh .top{--hs:clamp(380px,64svh,560px);--ns:clamp(38px,11vw,50px);position:relative;margin:0 calc(50% - 50vw);padding:var(--hs) 20px 0;text-align:center}
-.skh .sk-scene{display:block;position:absolute;left:0;right:0;top:0;height:var(--hs);overflow:hidden;background:var(--wall);border-bottom:5px solid var(--ink)}
-/* 窄螢幕：圖照高度放滿，左右裁，鏡頭對著書桌和窗 */
-.skh .sk-scene svg{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;aspect-ratio:16/9;transform:translateX(-55.9%)}
-.skh .top__name{position:absolute;z-index:2;left:max(5vw,20px);top:20px;margin:0;font:700 var(--ns)/1.25 var(--hei);letter-spacing:.08em;color:var(--cream);white-space:nowrap}
-.skh .top__tag{position:absolute;z-index:2;left:max(5vw,20px);top:calc(20px + var(--ns)*1.25 + 6px);max-width:min(62vw,30em);margin:0;font:500 clamp(15px,4vw,19px)/1.6 var(--hei);letter-spacing:.06em;color:var(--cream);text-align:left}
-/* 他的大頭照：原圖不改，當成釘在牆上的一張照片 */
-.skh .top__avatar{position:absolute;z-index:2;right:max(5vw,20px);top:18px;width:clamp(68px,18.5vw,80px);height:auto;aspect-ratio:1;margin:0;object-fit:cover;background:#f6efdc;border:solid #f6efdc;border-width:4px 4px 12px;box-shadow:3px 5px 0 rgba(20,14,10,.42);transform:rotate(4deg)}
-.skh .top:has(.top__avatar:not([hidden]))::after{content:"";position:absolute;z-index:3;right:calc(max(5vw,20px) + clamp(68px,18.5vw,80px)/2 - 6px);top:7px;width:24px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='14' cy='20' rx='8' ry='3.4' fill='%232b1d12' opacity='.3'/%3E%3Cpath d='M20.1 10.6l-.5 4.3-2.6 2.4-3.4 2.3-3.9 0-2.9-2.2-2.5-2.7-1-3.2 .5-4.7 3.3-2.6 2.7-1.8 4 .7 3.3 .9 2.7 3.3z' fill='%23c14a33' stroke='%232b221e' stroke-width='2.2'/%3E%3Cpath d='M8.6 8.4L10.6 6.6' stroke='%23f0c9b0' stroke-width='2' opacity='.8'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
-.skh #demoBtn{position:relative;z-index:2;max-width:260px;margin:22px auto 0}
-
+/* ── 開場（第二版，2027-01-02 下午）：一進來就看得到人和六個入口 ──
+   .wrap 變成格線、.top 只當透明的外殼（display:contents），所以原本排在下面的 Produce、podcast、訂閱會跟名字、照片、四個平台排在同一個畫面裡。
+   HTML 的順序、id、連結、表單都沒動；房間那張圖退到後面當背景。
+   格線：手機＝左右邊 16px＋中間六等分；電腦＝左邊一欄放人（六小格）、右邊一欄放入口（六小格）。 */
+.skh .wrap{--top:var(--sk-top,76px);max-width:none;padding:0 0 84px;display:grid;grid-template-columns:16px repeat(6,minmax(0,1fr)) 16px;grid-template-rows:minmax(37vw,1fr) auto auto auto auto auto auto minmax(20px,1fr);align-items:start}
+.skh .wrap>*{grid-column:2/8;justify-self:center;width:100%;max-width:680px}
+.skh .top{display:contents}
+.skh .top>*,.skh #extraBtn,.skh #podcastBtn,.skh #mail,.skh #mailBtn{position:relative;z-index:2}
+.skh .sk-scene{display:block;grid-column:1/-1;grid-row:1/9;align-self:stretch;z-index:0;overflow:hidden;min-height:calc(100svh - var(--top));background:#6b4a33;border-bottom:5px solid var(--ink)}
+/* 手機：房間放在最上面一條（看得到窗、桌子、吉他），下面接同一塊木地板，紙片放在地板上 */
+.skh .sk-scene :is(.dogb,.rug){display:none}
+.skh .sk-scene svg{position:absolute;top:-28.1vw;left:-28.8vw;width:150vw;height:auto;max-width:none;aspect-ratio:16/9}
+/* 一層夜色，讓前面的字和紙片跳出來；越往下越透，看得到桌子和狗 */
+.skh .sk-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(40,30,24,0) 36vw,rgba(40,30,24,.18) 60vw)}
+/* 進場：整間先暗著，約 0.6 秒後燈閃兩下亮起來 */
+.skh .sk-scene::before{content:"";position:absolute;inset:0;z-index:1;background:#15110f;opacity:0;pointer-events:none}
+/* 大頭照：原圖不改，一張釘在牆上的拍立得 */
+.skh .top__avatar{grid-column:2/4;grid-row:2/4;align-self:center;justify-self:start;width:calc(100% - 10px);height:auto;aspect-ratio:1;margin:0;max-width:118px;object-fit:cover;background:#f6efdc;border:solid #f6efdc;border-width:5px 5px 16px;box-shadow:4px 6px 0 rgba(20,14,10,.42);transform:rotate(-3deg)}
+/* 名字：預設是他的簽名（一筆一筆寫出來）。h1 的字留著給搜尋和報讀，只是收到看不見的地方；?sign=0 或拿掉 <html> 的 skh-sign 就換回電腦字 */
+.skh .top__name{grid-column:4/8;grid-row:2;align-self:end;margin:0;font:700 clamp(34px,10vw,46px)/1.25 var(--hei);letter-spacing:.08em;color:var(--cream);text-align:left;white-space:nowrap}
+.skh .sk-sign{display:none;grid-column:4/8;grid-row:2;align-self:end;justify-self:start;width:min(100%,170px);margin:0;color:var(--cream);filter:drop-shadow(0 2px 0 rgba(20,14,10,.55))}
+.skh .sk-sign svg{display:block;width:100%;height:auto;overflow:visible}
+.skh.skh-sign .sk-sign{display:block}
+.skh.skh-sign .top__name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skh .top__tag{grid-column:4/8;grid-row:3;align-self:start;margin:2px 0 0;font:500 clamp(14px,3.9vw,17px)/1.6 var(--hei);letter-spacing:.05em;color:var(--cream);text-align:left;text-shadow:0 2px 0 rgba(20,14,10,.55)}
+.skh #demoBtn{grid-column:2/8;grid-row:7;justify-self:center;max-width:260px;margin:14px 0 0}
+/* 六個入口 */
+.skh .socials{grid-column:2/8;grid-row:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.skh #extraBtn{grid-column:2/4;grid-row:5;align-self:center;justify-self:start;margin:14px 0 0}
+.skh #podcastBtn{grid-column:4/8;grid-row:5;align-self:center;margin:14px 0 0}
+.skh #mail,.skh #mailBtn{grid-column:2/8;grid-row:6;margin:14px 0 0}
+@media(min-width:900px){
+ /* 左邊放人、右邊放入口，中間留一道空位給窗和檯燈 */
+ .skh .wrap{grid-template-columns:minmax(28px,1fr) repeat(6,minmax(0,clamp(56px,4.6vw,68px))) minmax(150px,17vw) repeat(6,minmax(0,clamp(84px,6.7vw,98px))) minmax(28px,1fr);grid-template-rows:minmax(28px,1fr) auto auto auto auto auto auto minmax(32px,1fr)}
+ .skh .wrap>*{grid-column:2/15}
+ .skh .sk-scene{grid-column:1/-1;background:var(--wall)}
+ .skh .sk-scene :is(.dogb,.rug){display:inline}
+ .skh .sk-scene svg{top:auto;bottom:0;left:-31.3%;width:135%;height:auto;aspect-ratio:16/9;transform:none}
+ .skh .sk-scene::after{background:linear-gradient(90deg,rgba(44,52,58,.76),rgba(44,52,58,.62) 26%,rgba(44,52,58,0) 41%,rgba(44,52,58,0) 60%,rgba(44,52,58,.3))}
+ .skh .top__avatar{grid-column:2/8;grid-row:2/4;align-self:stretch;justify-self:start;width:auto;height:0;min-height:100%;max-width:none;margin:0;border-width:10px 10px 34px;box-shadow:6px 9px 0 rgba(20,14,10,.42)}
+ .skh .top__name{grid-column:2/8;grid-row:4;align-self:start;margin:22px 0 0;font-size:clamp(54px,5vw,72px)}
+ .skh .sk-sign{grid-column:2/8;grid-row:4;align-self:start;width:clamp(190px,27svh,240px);margin:16px 0 0}
+ .skh .top__tag{grid-column:2/8;grid-row:5;margin:6px 0 0;font-size:20px}
+ .skh #demoBtn{grid-column:2/8;grid-row:6;justify-self:start;margin:12px 0 0}
+ .skh .socials{grid-column:9/15;grid-row:2;grid-template-columns:1fr 1fr;gap:14px 16px;margin:0}
+ .skh #extraBtn{grid-column:9/11;grid-row:3;margin:18px 0 0}
+ .skh #podcastBtn{grid-column:11/15;grid-row:3;margin:18px 0 0}
+ .skh #mail,.skh #mailBtn{grid-column:9/15;grid-row:4/8;margin:20px 0 0}
+}
 /* ── 按鈕共通：實心磚紅塊（送出、次要的大按鈕） ── */
 .skh .btn{display:block;width:100%;margin:16px 0 0;padding:12px 18px;font:400 21px/1.45 var(--display);font-synthesis:none;letter-spacing:.02em;color:var(--cream);background:var(--red2);border:2.5px solid var(--ink);border-radius:var(--blob);box-shadow:3px 4px 0 rgba(43,29,18,.4);filter:none;transition:transform .08s,box-shadow .08s;-webkit-font-smoothing:antialiased}
 .skh .btn small{font:400 14px/1.6 var(--hei);opacity:1;margin-top:2px;letter-spacing:.02em}
@@ -69,7 +105,7 @@
 .skh .abtn__sub{font:400 14px/1.6 var(--hei);color:var(--soft)}
 
 /* ── podcast：一捲卡帶（上面是標籤，下面兩個轉輪） ── */
-.skh #podcastBtn{max-width:440px;margin:44px auto 0;padding:26px 30px 74px;color:var(--title);font-size:25px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M177.5 3.2l9.6 2.3 7.5 7.3 2.4 9.2-.5-.1-2.2 10-6.8 6.8-9.6 2-7.3 .6-8.3-.7-7.7 .4-7.5 .1-8.1 0-7.9-.6-8.1 .9-7.1-.6-7.7 .2-8.6 .4-7.3 0-7.7-.8-7.9 .7-7.5-.5-8.2 .4-8.1 .1-7.2-.7-8 .3-8.2 .2-7 0-10.4-2.7-6.3-6.4-2.6-10.5 .3 .6 1.6-10 7-6.4 9.6-2.4 7.7-.3 8.1-.5 7.4 .9 8.8-.8 7.5 .9 8-.1 7.2-.2 8 .2 8-.1 8-.4 7.6-.3 7.3 .8 8-.2 8-.4 7.8 .6 7.5-.6 7.7-.1 8.4 .5 8 0z' fill='%232f3a3f' stroke='%232b221e' stroke-width='3'/%3E%3Cpath d='M47.4 21.8l-1.9 5.6-3.5 5.2-5.3 2-5.9-.3-4.9-2-3.6-4.3-1-5.6 1.1-6.2 3.2-4.2 5.2-3.1 6.3 .1 5.1 2.6 3.5 4.4z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M38.6 21.9l-1.4 3.2-3.2 1.6-3.4-1.6-1.3-3 1.4-3.3 3.1-1.3 3.3 1.1z' fill='%232b221e'/%3E%3Cpath d='M24.1 22l4-.1M40.1 21.9l3.9 .1M34.2 12.1l-.2 4M34 28.1l0 3.9' fill='none' stroke='%232b221e' stroke-width='2'/%3E%3Cpath d='M178.8 22.3l-1 5.6-3.6 3.9-5.6 3.2-5.3 0-5.1-3.1-3.5-4.2-1.5-5.7 .9-5.7 3.8-4.6 5.1-2.4 5.7-.3 5.6 2.7 3.3 4.9z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M170.7 22l-1.5 3.4-3.3 1.2-3.2-1.1-1.4-3.5 1.5-3.4 3.1-1 3.5 1z' fill='%232b221e'/%3E%3Cpath d='M155.9 22.2l4.1-.1M172.2 21.9l3.8 .3M165.9 11.9l.3 4.2M166 27.9l.1 4' fill='none' stroke='%232b221e' stroke-width='2'/%3E%3Cpath d='M78.2 9.8l10.5 .4 11.2-.3 11.1 .1 11 .1-.3 12 .3 12.2-11.2-.2-11 .1-10.7-.2-11.1 .4-.1-12.7z' fill='%23cf7a3c' stroke='%232b221e' stroke-width='2.4'/%3E%3Cpath d='M99.9 9.7l11.3 .5 10.6-.1 0 12.1 .1 11.5-10.8 .1-10.9 .5-.1-12.5z' fill='%233a2a20'/%3E%3C/g%3E%3C/svg%3E") center bottom 14px/200px 44px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.0 1.9L5.7 2.1L10.3 2.4L15.0 1.6L19.7 1.7L24.3 1.4L29.0 1.5L33.7 1.4L38.3 1.6L43.0 2.0L47.7 2.6L52.3 2.2L57.0 1.9L61.7 1.9L66.3 2.2L71.0 1.8L75.7 1.5L80.3 2.4L85.0 2.1L89.7 1.5L94.3 1.5L98.8 2.0L99.2 15.7L98.8 29.4L99.1 43.1L99.2 56.9L98.8 70.6L98.9 84.3L99.0 98.0L94.3 98.5L89.7 97.6L85.0 97.7L80.3 97.7L75.7 97.5L71.0 98.2L66.3 98.4L61.7 97.9L57.0 97.4L52.3 98.3L47.7 98.3L43.0 98.2L38.3 97.8L33.7 98.4L29.0 98.2L24.3 98.1L19.7 98.0L15.0 97.7L10.3 97.9L5.7 98.4L1.1 98.0L0.9 84.3L1.2 70.6L1.2 56.9L0.8 43.1L0.8 29.4L0.9 15.7z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.4' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 14px 12px/calc(100% - 28px) calc(100% - 84px) no-repeat,var(--night);border:3px solid var(--ink);border-radius:16px 12px 17px 13px/13px 17px 12px 16px;box-shadow:4px 6px 0 rgba(43,29,18,.42)}
+.skh #podcastBtn{max-width:440px;margin:44px auto 0;padding:26px 30px 74px;color:var(--title);font-size:25px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M177.5 3.2l9.6 2.3 7.5 7.3 2.4 9.2-.5-.1-2.2 10-6.8 6.8-9.6 2-7.3 .6-8.3-.7-7.7 .4-7.5 .1-8.1 0-7.9-.6-8.1 .9-7.1-.6-7.7 .2-8.6 .4-7.3 0-7.7-.8-7.9 .7-7.5-.5-8.2 .4-8.1 .1-7.2-.7-8 .3-8.2 .2-7 0-10.4-2.7-6.3-6.4-2.6-10.5 .3 .6 1.6-10 7-6.4 9.6-2.4 7.7-.3 8.1-.5 7.4 .9 8.8-.8 7.5 .9 8-.1 7.2-.2 8 .2 8-.1 8-.4 7.6-.3 7.3 .8 8-.2 8-.4 7.8 .6 7.5-.6 7.7-.1 8.4 .5 8 0z' fill='%232f3a3f' stroke='%232b221e' stroke-width='3'/%3E%3Cpath d='M47.4 21.8l-1.9 5.6-3.5 5.2-5.3 2-5.9-.3-4.9-2-3.6-4.3-1-5.6 1.1-6.2 3.2-4.2 5.2-3.1 6.3 .1 5.1 2.6 3.5 4.4z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M178.9 21.9l-1.4 5.4-3.3 5-5.5 2-5.8 .5-5.2-2.5-3.8-4.5-1.2-6 1.8-5.5 3.5-4.6 5.2-2.5 5.7 .1 5.5 2.7 3.4 4.6z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M78.1 10.2l10.9-.1 10.8 .2 11.3 0 11-.7-.4 12.7 .5 12-10.9-.5-10.9 .3-11.2-.1-11.4 0 .2-12.2z' fill='%23cf7a3c' stroke='%232b221e' stroke-width='2.4'/%3E%3Cpath d='M99.9 10l11-.2 11.3 .1-.3 12.3 .2 11.8-11.2 .2-11.1-.2 .1-11.7z' fill='%233a2a20'/%3E%3C/g%3E%3C/svg%3E") center bottom 14px/200px 44px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.0 1.9L5.7 2.1L10.3 2.4L15.0 1.6L19.7 1.7L24.3 1.4L29.0 1.5L33.7 1.4L38.3 1.6L43.0 2.0L47.7 2.6L52.3 2.2L57.0 1.9L61.7 1.9L66.3 2.2L71.0 1.8L75.7 1.5L80.3 2.4L85.0 2.1L89.7 1.5L94.3 1.5L98.8 2.0L99.2 15.7L98.8 29.4L99.1 43.1L99.2 56.9L98.8 70.6L98.9 84.3L99.0 98.0L94.3 98.5L89.7 97.6L85.0 97.7L80.3 97.7L75.7 97.5L71.0 98.2L66.3 98.4L61.7 97.9L57.0 97.4L52.3 98.3L47.7 98.3L43.0 98.2L38.3 97.8L33.7 98.4L29.0 98.2L24.3 98.1L19.7 98.0L15.0 97.7L10.3 97.9L5.7 98.4L1.1 98.0L0.9 84.3L1.2 70.6L1.2 56.9L0.8 43.1L0.8 29.4L0.9 15.7z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.4' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 14px 12px/calc(100% - 28px) calc(100% - 84px) no-repeat,var(--night);border:3px solid var(--ink);border-radius:16px 12px 17px 13px/13px 17px 12px 16px;box-shadow:4px 6px 0 rgba(43,29,18,.42)}
 .skh #podcastBtn small{color:var(--soft)}
 .skh #podcastBtn:hover{background-color:#505c59}
 .skh #podcastBtn:active,.skh #podcastBtn.is-press{transform:translate(4px,6px);box-shadow:none}
@@ -128,29 +164,123 @@
 .skh .foot__admin:hover{color:var(--soft)}
 
 /* ── 會動的只有一處：窗外山上的燈火輪流閃 ── */
-@keyframes skh-tw{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes skh-tw{0%,100%{opacity:1}50%{opacity:.08}}
 @media(prefers-reduced-motion:no-preference){
- .skh .sk-scene .tw{animation:skh-tw 3.6s steps(4,jump-none) infinite}
- .skh .sk-scene .tw2{animation-delay:-1.2s}
- .skh .sk-scene .tw3{animation-delay:-2.4s}
+ .skh :is(.sk-scene,.sk-stage) .tw{animation:skh-tw 2.7s steps(3,jump-none) infinite}
+ .skh :is(.sk-scene,.sk-stage) .tw2{animation-delay:-.9s}
+ .skh :is(.sk-scene,.sk-stage) .tw3{animation-delay:-1.8s}
  .skh .sk-off *{animation-play-state:paused!important}
 }
 @media(prefers-reduced-motion:reduce){.skh *,.skh *::before,.skh *::after{transition:none!important}.skh .sk-scene *{animation:none!important}}
 
-@media(max-width:380px){.skh .social{font-size:16px;padding:7px 12px 7px 9px}.skh .item__t{font-size:15.5px}.skh .about{padding-left:44px}}
-/* ── 寬螢幕：房間滿版，內文維持好讀的寬度 ── */
-@media(min-width:900px){
- .skh .top{--hs:clamp(500px,min(76svh,52vw),820px);--ns:clamp(54px,5vw,76px)}
- .skh .sk-scene svg{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
- .skh .top__name{top:clamp(28px,6vh,64px)}
- .skh .top__tag{top:calc(clamp(28px,6vh,64px) + var(--ns)*1.25 + 8px);font-size:22px}
- .skh .top__avatar{right:auto;left:calc(max(5vw,20px) + var(--ns)*3.4 + 5vw);top:clamp(34px,7vh,74px);width:132px;border-width:5px 5px 15px}
- .skh .top:has(.top__avatar:not([hidden]))::after{right:auto;left:calc(max(5vw,20px) + var(--ns)*3.4 + 5vw + 54px);top:clamp(22px,7vh - 12px,62px)}
 
- .skh .social{font-size:20px;padding:9px 20px 9px 14px}
+/* ════════ 第二版的修正（蓋掉上面同名的規則） ════════ */
+/* 四個平台：兩排兩個，一樣大 */
+.skh .socials{max-width:none;width:100%;justify-self:stretch;justify-content:stretch}
+.skh .social{flex-direction:column;justify-content:center;gap:1px;min-height:62px;padding:6px 2px;font-size:11.5px;letter-spacing:.03em;box-shadow:3px 4px 0 rgba(20,14,10,.5)}
+.skh .social:hover{box-shadow:4px 5px 0 rgba(20,14,10,.5)}
+/* Produce */
+.skh .abtn{gap:4px}
+.skh .abtn__key{width:108px;height:108px;font-size:21px}
+.skh .abtn::before{display:none}
+.skh .abtn__sub{color:var(--cream)}
+.skh .abtn__sub:empty{display:none}
+/* podcast 卡帶：兩個轉輪慢慢轉（開場會動的第二處） */
+.skh #podcastBtn{--rs:1;max-width:none;padding:16px 14px calc(30px + 44px*var(--rs));font-size:21px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 44'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M177.5 3.2l9.6 2.3 7.5 7.3 2.4 9.2-.5-.1-2.2 10-6.8 6.8-9.6 2-7.3 .6-8.3-.7-7.7 .4-7.5 .1-8.1 0-7.9-.6-8.1 .9-7.1-.6-7.7 .2-8.6 .4-7.3 0-7.7-.8-7.9 .7-7.5-.5-8.2 .4-8.1 .1-7.2-.7-8 .3-8.2 .2-7 0-10.4-2.7-6.3-6.4-2.6-10.5 .3 .6 1.6-10 7-6.4 9.6-2.4 7.7-.3 8.1-.5 7.4 .9 8.8-.8 7.5 .9 8-.1 7.2-.2 8 .2 8-.1 8-.4 7.6-.3 7.3 .8 8-.2 8-.4 7.8 .6 7.5-.6 7.7-.1 8.4 .5 8 0z' fill='%232f3a3f' stroke='%232b221e' stroke-width='3'/%3E%3Cpath d='M47.4 21.8l-1.9 5.6-3.5 5.2-5.3 2-5.9-.3-4.9-2-3.6-4.3-1-5.6 1.1-6.2 3.2-4.2 5.2-3.1 6.3 .1 5.1 2.6 3.5 4.4z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M178.9 21.9l-1.4 5.4-3.3 5-5.5 2-5.8 .5-5.2-2.5-3.8-4.5-1.2-6 1.8-5.5 3.5-4.6 5.2-2.5 5.7 .1 5.5 2.7 3.4 4.6z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.6'/%3E%3Cpath d='M78.1 10.2l10.9-.1 10.8 .2 11.3 0 11-.7-.4 12.7 .5 12-10.9-.5-10.9 .3-11.2-.1-11.4 0 .2-12.2z' fill='%23cf7a3c' stroke='%232b221e' stroke-width='2.4'/%3E%3Cpath d='M99.9 10l11-.2 11.3 .1-.3 12.3 .2 11.8-11.2 .2-11.1-.2 .1-11.7z' fill='%233a2a20'/%3E%3C/g%3E%3C/svg%3E") center bottom 12px/calc(200px*var(--rs)) calc(44px*var(--rs)) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.0 1.9L5.7 2.1L10.3 2.4L15.0 1.6L19.7 1.7L24.3 1.4L29.0 1.5L33.7 1.4L38.3 1.6L43.0 2.0L47.7 2.6L52.3 2.2L57.0 1.9L61.7 1.9L66.3 2.2L71.0 1.8L75.7 1.5L80.3 2.4L85.0 2.1L89.7 1.5L94.3 1.5L98.8 2.0L99.2 15.7L98.8 29.4L99.1 43.1L99.2 56.9L98.8 70.6L98.9 84.3L99.0 98.0L94.3 98.5L89.7 97.6L85.0 97.7L80.3 97.7L75.7 97.5L71.0 98.2L66.3 98.4L61.7 97.9L57.0 97.4L52.3 98.3L47.7 98.3L43.0 98.2L38.3 97.8L33.7 98.4L29.0 98.2L24.3 98.1L19.7 98.0L15.0 97.7L10.3 97.9L5.7 98.4L1.1 98.0L0.9 84.3L1.2 70.6L1.2 56.9L0.8 43.1L0.8 29.4L0.9 15.7z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='2.4' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 10px 9px/calc(100% - 20px) calc(100% - 28px - 44px*var(--rs)) no-repeat,var(--night);box-shadow:4px 6px 0 rgba(20,14,10,.45)}
+.skh #podcastBtn small{font-size:12.5px;line-height:1.5}
+.skh #podcastBtn::before,.skh #podcastBtn::after{content:"";position:absolute;bottom:calc(12px + 9px*var(--rs));left:calc(50% - 79px*var(--rs));width:calc(26px*var(--rs));height:calc(26px*var(--rs));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.6 13l-1.5 3.3-3.2 1.1-3-1.1-1.5-3.5 1.4-2.8 3.3-1.5 3.2 1.4z' fill='%232b221e'/%3E%3Cpath d='M13.1 18.1l-.2 5.6' fill='none' stroke='%232b221e' stroke-width='3'/%3E%3Cpath d='M8.7 10.4l-4.9-2.8' fill='none' stroke='%232b221e' stroke-width='3'/%3E%3Cpath d='M17.4 10.5l4.7-2.9' fill='none' stroke='%232b221e' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.skh #podcastBtn::after{left:calc(50% + 53px*var(--rs))}
+/* 訂閱那封信：收緊一點，放進第一個畫面 */
+.skh .mail{padding:30px 18px 8px;transform:none}
+.skh .mail::before{left:12px;right:12px;top:11px}
+.skh .mail::after{right:14px;top:26px;width:40px;height:48px}
+.skh .mail__t{margin:0 50px 2px 0;font-size:20px;line-height:1.45}
+.skh .mail__d{margin:0 50px 10px 0;font-size:14px;line-height:1.65}
+.skh .mail__row{flex-wrap:nowrap;gap:10px}
+.skh .mail__row input{flex:1 1 0;min-width:0;padding:9px 10px;font-size:16px}
+.skh .mail__row .btn{padding:7px 18px;font-size:19px}
+.skh .mail__ok{min-height:22px;margin-top:6px;font-size:14px}
+
+/* ── 歌和影片：跟官網首頁一樣，嵌入框貼在一張紙上、顏色收一點，上面再蓋全頁那層顆粒（顆粒不擋點按） ── */
+.skh :is(.spotify__frame,.video__frame){position:relative;padding:12px 12px 14px;border:0;border-radius:0;overflow:visible;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.2 1.4L5.1 1.5L9.0 1.8L12.9 1.4L16.8 1.4L20.7 1.5L24.6 1.1L28.5 1.4L32.4 1.5L36.3 1.7L40.2 1.0L44.1 1.2L48.0 1.0L52.0 1.7L55.9 1.6L59.8 0.9L63.7 1.9L67.6 1.9L71.5 1.6L75.4 1.5L79.3 1.1L83.2 0.9L87.1 1.4L91.0 1.0L94.9 1.1L98.7 1.4L98.5 12.2L98.8 23.0L98.8 33.8L99.0 44.6L98.8 55.4L98.9 66.2L98.8 77.0L98.9 87.8L98.8 98.6L94.9 98.4L91.0 99.1L87.1 99.1L83.2 98.9L79.3 98.8L75.4 98.4L71.5 98.3L67.6 98.4L63.7 98.2L59.8 98.9L55.9 98.5L52.0 98.9L48.0 98.5L44.1 99.1L40.2 98.9L36.3 98.1L32.4 98.3L28.5 99.0L24.6 98.6L20.7 99.1L16.8 98.5L12.9 98.2L9.0 98.7L5.1 98.9L1.1 98.6L1.0 87.8L1.1 77.0L1.5 66.2L1.3 55.4L1.0 44.6L1.1 33.8L1.0 23.0L1.0 12.2z' fill='%23f1e6cd' stroke='%232b221e' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(5px 6px 0 rgba(43,29,18,.32))}
+.skh :is(.spotify__frame,.video__frame) iframe{display:block;border-radius:12px;filter:saturate(.62) sepia(.2) contrast(.93) brightness(1.03)}
+.skh .video__frame iframe{position:static;width:100%;height:auto;aspect-ratio:16/9}
+.skh .video__frame{aspect-ratio:auto;height:auto;padding-bottom:14px}
+.skh .wrap>:is(.spotify,.video){margin-top:56px}
+
+/* ── 往下滑：一段一段進來（skin.js 確認可以動才加 skh-story；沒加的時候全部照常顯示） ── */
+.skh-story .wrap>:is(.spotify,.video,section.blk:not(.about)){opacity:0;transform:translateY(46px) rotate(-1.2deg);transition:opacity .7s ease-out,transform .9s cubic-bezier(.2,.8,.2,1)}
+.skh-story .wrap>.sk-in:is(.spotify,.video,section.blk:not(.about)){opacity:1;transform:none}
+@keyframes skh-sway{0%{rotate:-9deg}30%{rotate:6deg}55%{rotate:-4deg}78%{rotate:2deg}100%{rotate:0deg}}
+.skh-story .sk-in .item__cover{transform-origin:50% -24px;animation:skh-sway 2.6s ease-in-out both}
+.skh-story .sk-in .item:nth-child(2) .item__cover{animation-delay:.18s}
+.skh-story .sk-in .item:nth-child(3) .item__cover{animation-delay:.36s}
+
+/* ── 自介：夜裡的窗釘在畫面上，日記一張一張往上走；每走一段，山上的燈多亮幾盞，走到最後天亮 ──
+   字是照平常那樣捲的（沒有攔截捲動），窗只是跟著看捲到哪。沒有 skh-story 時就是原本那一頁筆記本。 */
+.skh-story .wrap>.about{grid-column:1/-1;max-width:none;margin:72px 0 0;padding:0 20px 0;background:none;filter:none}
+.skh-story .about::before,.skh-story .about::after{display:none}
+.skh-story .sk-stage{position:sticky;top:var(--sk-top,76px);height:calc(100svh - var(--sk-top,76px));margin:0 -20px;overflow:hidden;background:#2f3b45;border-block:5px solid var(--ink)}
+.skh-story .sk-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.skh-story .sk-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,34,30,.3),rgba(43,34,30,0) 60%)}
+.skh-story .sk-stage .lt,.skh-story .sk-stage .dawn,.skh-story .sk-stage .lampglow{transition:opacity 1.2s}
+.skh-story .sk-stage .moon{transition:transform .5s linear}
+.skh-story .about>:not(.sk-stage){position:relative;z-index:2;width:min(100%,520px);margin-inline:auto}
+/* 窗先佔一個畫面的位置，字從它上面疊回去（用後面那個元素的負 margin，窗才會在自介結束時跟著離開） */
+.skh-story .about p.about__id{margin:calc(var(--sk-top,76px) - 100svh) auto 0;padding:13svh 0 0;color:var(--dim)}
+.skh-story .about h2{margin:4px auto 9svh;color:var(--cream);font-size:34px;text-shadow:0 2px 0 rgba(20,14,10,.5)}
+.skh-story #aboutBody p{margin:0 0 8svh;padding:20px 22px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.2 1.6L5.1 1.7L9.0 1.4L12.9 1.4L16.8 1.3L20.7 1.9L24.6 1.2L28.5 1.0L32.4 1.2L36.3 1.2L40.2 1.2L44.1 1.2L48.0 1.0L52.0 1.2L55.9 1.2L59.8 1.5L63.7 1.1L67.6 1.0L71.5 1.1L75.4 1.4L79.3 1.3L83.2 1.6L87.1 1.7L91.0 1.3L94.9 1.0L98.9 1.4L98.9 12.2L98.7 23.0L98.9 33.8L98.7 44.6L99.0 55.4L99.0 66.2L99.0 77.0L99.1 87.8L98.8 98.3L94.9 98.6L91.0 98.8L87.1 98.9L83.2 98.5L79.3 98.2L75.4 98.7L71.5 98.2L67.6 98.8L63.7 98.1L59.8 98.6L55.9 98.6L52.0 98.2L48.0 98.6L44.1 98.6L40.2 98.5L36.3 99.0L32.4 99.0L28.5 99.0L24.6 98.3L20.7 98.1L16.8 98.5L12.9 98.2L9.0 98.8L5.1 98.4L1.0 98.6L1.1 87.8L1.1 77.0L1.3 66.2L1.2 55.4L1.1 44.6L1.3 33.8L0.9 23.0L1.0 12.2z' fill='%23f6efdc' stroke='%232b221e' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(4px 6px 0 rgba(20,14,10,.4));opacity:.0;transform:translateY(30px) rotate(.8deg);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.skh-story #aboutBody p:nth-child(2n){transform:translateY(30px) rotate(-.8deg)}
+.skh-story #aboutBody p.in{opacity:1;transform:rotate(-.5deg)}
+.skh-story #aboutBody p.in:nth-child(2n){transform:rotate(.6deg)}
+.skh-story .about .about__sig{margin:0 auto 22svh;padding:8px 14px;width:max-content;max-width:100%;color:var(--ink);background:var(--old);border:2px solid var(--ink);transform:rotate(-1.5deg)}
+.skh-story .foot{margin-top:40px}
+
+/* ── 開場會動的：檯燈亮起來（大、慢）、卡帶轉輪轉；窗外小燈當配角。簽名一筆一筆寫出來 ── */
+@keyframes skh-dark{0%,17%{opacity:.8}19%{opacity:.15}22%{opacity:.7}26%{opacity:.08}30%{opacity:.5}37%,100%{opacity:0}}
+@keyframes skh-lamp{0%,17%{opacity:0}19%{opacity:1}22%{opacity:.1}26%{opacity:1}30%{opacity:.3}37%,100%{opacity:1}}
+@keyframes skh-breathe{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes skh-bulb{0%,49%{opacity:1}50%,100%{opacity:.22}}
+@keyframes skh-belly{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.05)}}
+@keyframes skh-tail{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(16deg)}86%{transform:rotate(-5deg)}90%{transform:rotate(14deg)}95%{transform:rotate(-3deg)}}
+@keyframes skh-spin{to{transform:rotate(360deg)}}
+@keyframes skh-write{to{stroke-dashoffset:0}}
+@keyframes skh-show{to{opacity:1}}
+.skh .sk-scene .lamplight{position:absolute;z-index:1;left:44%;bottom:6%;width:min(80vw,760px);aspect-ratio:1.4;transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,130,.42),rgba(255,200,110,.16) 55%,rgba(255,200,110,0));mix-blend-mode:screen}
+.skh :is(.sk-scene,.sk-stage) :is(.dogb,.tail){transform-box:fill-box}
+.skh :is(.sk-scene,.sk-stage) .dogb{transform-origin:50% 100%}
+.skh :is(.sk-scene,.sk-stage) .tail{transform-origin:100% 78%}
+@media(prefers-reduced-motion:no-preference){
+ .skh .sk-scene::before{animation:skh-dark 3.4s linear both}
+ .skh .sk-scene .lampglow,.skh .sk-scene .lamplight{animation:skh-lamp 3.4s linear both,skh-breathe 7s ease-in-out 3.4s infinite}
+ .skh :is(.sk-scene,.sk-stage) .bulb{animation:skh-bulb 2.2s steps(1) infinite}
+ .skh :is(.sk-scene,.sk-stage) .bu1{animation-delay:-1.1s}
+ .skh :is(.sk-scene,.sk-stage) .dogb{animation:skh-belly 4.4s ease-in-out infinite}
+ .skh :is(.sk-scene,.sk-stage) .tail{animation:skh-tail 6.5s ease-in-out infinite}
+ .skh #podcastBtn::before,.skh #podcastBtn::after{animation:skh-spin 9s steps(36) infinite}
+ .skh .sk-sign .sw{stroke-dasharray:1;stroke-dashoffset:1;animation:skh-write var(--t) linear var(--d) forwards}
+ .skh .sk-sign .swall{opacity:0;animation:skh-show .4s linear var(--d) forwards}
+}
+@media(prefers-reduced-motion:reduce){.skh .sk-scene::before,.skh .sk-scene *,.skh .sk-sign *,.skh #podcastBtn::before,.skh #podcastBtn::after{animation:none!important}}
+
+@media(max-width:380px){.skh .social{font-size:10.5px}.skh .item__t{font-size:15.5px}.skh .about{padding-left:44px}.skh .mail__t{font-size:18.5px}}
+@media(min-width:900px){
+ .skh .social{flex-direction:row;gap:8px;min-height:60px;padding:8px 10px;font-size:20px;letter-spacing:.06em}
+ .skh .abtn__key{width:136px;height:136px;font-size:26px}
+ .skh #podcastBtn{--rs:1.25;font-size:25px;padding-top:20px}
+ .skh #podcastBtn small{font-size:14px}
+ .skh .mail{padding:36px 26px 10px}
+ .skh .mail::after{right:20px;top:30px;width:50px;height:60px}
+ .skh .mail__t{font-size:23px;margin-right:64px}.skh .mail__d{font-size:15px;margin-right:64px}
  .skh .item__cover{width:132px}
  .skh .item__t{font-size:19px}
  .skh .about{padding:40px 40px 36px 72px}
  .skh .about::before{left:18px}.skh .about::after{left:52px}
  .skh .about p{font-size:17px}
+ .skh-story .about>:not(.sk-stage),.skh-story .about p.about__id{margin-left:max(6vw,calc(50% - 590px))}
+ .skh-story .about h2{font-size:44px;margin-bottom:9svh}
+ .skh-story #aboutBody p{margin-bottom:11svh}
+ .skh-story .about .about__sig{margin-bottom:16svh}
+ .skh-story #aboutBody p{padding:26px 30px 28px}
+ .skh-story .sk-stage::after{background:linear-gradient(90deg,rgba(43,34,30,.5),rgba(43,34,30,0) 55%)}
 }
