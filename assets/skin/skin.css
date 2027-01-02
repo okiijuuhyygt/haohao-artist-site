@@ -6,7 +6,7 @@
    退回舊樣子：拿掉 index.html 裡 <!-- SKH:head --> 那一段的 <link>（開場的圖會自己藏起來），或 git revert。
    字：名字、長文、說明＝黑體（系統字，一定有「皞」）；按鈕和小標＝手寫字（抽字小檔 marker.woff2）。
    ========================================================= */
-@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102e) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102f) format("woff2");font-weight:400;font-display:swap}
 .skh{--sk-on:1;--page:#efe3c9;--old:#e2cfa6;--sheet:#f1e6cd;--ink:#2b221e;--title:#3a312c;--soft:#58483b;--red:#c14a33;--red2:#a33a26;--night:#46504e;--wall:#55646b;--bar:#3b2f28;--cream:#f0e4c8;--dim:#d3cbb2;
   --hei:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --display:"Sk Marker","LXGW Marker Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
@@ -16,7 +16,7 @@
 .skh body{position:relative;background:var(--page);background-image:none;color:var(--ink);font-family:var(--hei);line-height:1.9;overflow-x:clip}
 .skh body::before{display:none}
 /* 舊紙的顆粒：一張小圖鋪滿，不動，不擋點按 */
-.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102e) 0 0/224px}
+.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102f) 0 0/224px}
 .skh :is(a,button,input):focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 /* ── 上面兩條：跑馬燈、名字列 ── */
@@ -51,7 +51,9 @@
 .skh.skh-sign .sk-sign{display:block}
 .skh.skh-sign .top__name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skh .top__tag{grid-column:4/8;grid-row:3;align-self:start;margin:2px 0 0;font:500 clamp(14px,3.9vw,17px)/1.6 var(--hei);letter-spacing:.05em;color:var(--cream);text-align:left;text-shadow:0 2px 0 rgba(20,14,10,.55)}
-.skh #demoBtn{grid-column:2/8;grid-row:7;justify-self:center;max-width:260px;margin:14px 0 0}
+/* 點照片才出現的 DEMO 倉庫：緊接在照片和名字下面，把六個入口往下推；放在最後一列的話手機會掉到畫面外（1/2 16:29 耗耗：點照片沒跳出來） */
+.skh #demoBtn{grid-column:2/8;grid-row:4;align-self:start;justify-self:center;width:260px;max-width:100%;height:58px;white-space:nowrap;margin:14px 0 0;z-index:3}
+.skh #demoBtn:not([hidden]) ~ .socials{margin-top:86px}
 /* 六個入口 */
 .skh .socials{grid-column:2/8;grid-row:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}
 .skh #extraBtn{grid-column:2/4;grid-row:5;align-self:center;justify-self:start;margin:14px 0 0}
@@ -70,6 +72,7 @@
  .skh .sk-sign{grid-column:2/8;grid-row:4;align-self:start;width:clamp(190px,27svh,240px);margin:16px 0 0}
  .skh .top__tag{grid-column:2/8;grid-row:5;margin:6px 0 0;font-size:20px}
  .skh #demoBtn{grid-column:2/8;grid-row:6;justify-self:start;margin:12px 0 0}
+ .skh #demoBtn:not([hidden]) ~ .socials{margin-top:0}
  .skh .socials{grid-column:9/15;grid-row:2;grid-template-columns:1fr 1fr;gap:14px 16px;margin:0}
  .skh #extraBtn{grid-column:9/11;grid-row:3;margin:18px 0 0}
  .skh #podcastBtn{grid-column:11/15;grid-row:3;margin:18px 0 0}
