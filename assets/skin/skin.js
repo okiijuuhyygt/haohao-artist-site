@@ -10,8 +10,15 @@
   var root = document.documentElement;
   if (getComputedStyle(root).getPropertyValue('--sk-on').trim() !== '1') return;
   if (/[?&]sign=0/.test(location.search)) root.classList.remove('skh-sign');
-  var bar = document.querySelector('.bar');
-  function measure() { if (bar) root.style.setProperty('--sk-top', Math.round(bar.offsetTop + bar.offsetHeight) + 'px'); }
+  /* 只量「高度」，不量位置：名字列是黏在上面的（sticky），捲下去之後它的 offsetTop 會把捲動距離算進去。
+     2027-01-02 15:35 耗耗回報「滑到底之後就再也滑不到底」的根因就是這個——iPhone 網址列收起／展開會觸發 resize，
+     那時人已經捲到下面，量到的「上面兩條的高度」變成幾千 px，自介那段的高度跟著暴增，頁面越滑越長。 */
+  var bar = document.querySelector('.bar'), mq = document.getElementById('marquee'), lastTop = '';
+  function measure() {
+    if (!bar) return;
+    var t = Math.round(bar.offsetHeight + (mq && !mq.hidden ? mq.offsetHeight : 0)) + 'px';
+    if (t !== lastTop) { lastTop = t; root.style.setProperty('--sk-top', t); }
+  }
   measure(); addEventListener('resize', measure);
   var IO = 'IntersectionObserver' in window;
   if (IO) {

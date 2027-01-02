@@ -6,7 +6,7 @@
    退回舊樣子：拿掉 index.html 裡 <!-- SKH:head --> 那一段的 <link>（開場的圖會自己藏起來），或 git revert。
    字：名字、長文、說明＝黑體（系統字，一定有「皞」）；按鈕和小標＝手寫字（抽字小檔 marker.woff2）。
    ========================================================= */
-@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102d) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sk Marker";src:url(marker.woff2?v=20270102e) format("woff2");font-weight:400;font-display:swap}
 .skh{--sk-on:1;--page:#efe3c9;--old:#e2cfa6;--sheet:#f1e6cd;--ink:#2b221e;--title:#3a312c;--soft:#58483b;--red:#c14a33;--red2:#a33a26;--night:#46504e;--wall:#55646b;--bar:#3b2f28;--cream:#f0e4c8;--dim:#d3cbb2;
   --hei:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --display:"Sk Marker","LXGW Marker Gothic","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
@@ -16,7 +16,7 @@
 .skh body{position:relative;background:var(--page);background-image:none;color:var(--ink);font-family:var(--hei);line-height:1.9;overflow-x:clip}
 .skh body::before{display:none}
 /* 舊紙的顆粒：一張小圖鋪滿，不動，不擋點按 */
-.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102d) 0 0/224px}
+.skh body::after{content:"";position:absolute;inset:0;z-index:70;pointer-events:none;opacity:.5;background:url(grain.png?v=20270102e) 0 0/224px}
 .skh :is(a,button,input):focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 /* ── 上面兩條：跑馬燈、名字列 ── */
